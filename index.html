@@ -54,6 +54,8 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .opt.sel{background:#eef5ff;border-color:#2876a8}
 .foot{padding:14px 18px;border-top:1px solid #e0e6ef;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .foot #next{margin-left:auto}
+.foot #next{background:#255bd4;border-color:#255bd4;color:#fff;min-width:112px}
+.foot #next:hover{background:#1948b4;border-color:#1948b4}
 .review-action{background:#f0a900;border-color:#e3a000;color:#263446}
 .sidehead{font-size:18px;font-weight:750;padding:16px 18px;border-bottom:1px solid #e2e7ef}
 .palette{padding:8px 16px 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:55vh;overflow:auto}
@@ -150,6 +152,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
     <h3>अभ्यास प्रश्नपत्र चुनें</h3>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp" checked> बाल विकास अभ्यास सेट 1</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp2026"> बाल विकास अभ्यास 2</label>
+    <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp3" disabled> बाल विकास अभ्यास 3</label>
   </section>
   <section class="card">
     <h3>परीक्षार्थी विवरण</h3>
@@ -191,8 +194,13 @@ if (!Array.isArray(bank.cdp) || !bank.cdp.length) bank.cdp = seedCDP;
 if (!Array.isArray(bank.cdp2026) || !bank.cdp2026.length) bank.cdp2026 = seed2026;
 localStorage.setItem("tetBank", JSON.stringify(bank));
 
-function getAttempts(){try{const d=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(d)?d:[]}catch{return[]}}
-function saveAttempt(att){const list=getAttempts();list.unshift(att);localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,50)))}
+function parseAttemptList(key){try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data:[]}catch{return[]}}
+function attemptSectionKey(label){if(String(label).includes("2026")||String(label).includes("अभ्यास 2"))return"cdp2026";if(String(label).includes("अभ्यास सेट 1"))return"cdp";return bank[label]?label:null}
+function normalizeAttempt(item){if(!item||typeof item!=="object")return null;const answers=item.answers&&typeof item.answers==="object"?item.answers:{};let items=Array.isArray(item.items)?item.items.slice():[];if(!items.length){let groups=Array.isArray(item.questionSnapshots)?item.questionSnapshots:[];if(!groups.length){const labels=Array.isArray(item.papers)?item.papers:[item.paperTitle||item.paper].filter(Boolean);let keys=labels.map(attemptSectionKey).filter(Boolean);if(!keys.length)keys=[...new Set(Object.keys(answers).map(key=>key.split(":")[0]))];groups=keys.map(key=>({key,title:key==="cdp2026"?"बाल विकास अभ्यास 2":"बाल विकास अभ्यास सेट 1",questions:Array.isArray(bank[key])?bank[key]:[]}))}items=groups.flatMap(group=>(Array.isArray(group.questions)?group.questions:[]).map((question,index)=>({q:question.q||"",options:Array.isArray(question.options)?question.options:[],userAns:answers[group.key+":"+index]??null,correctAns:Number.isInteger(question.answer)?question.answer:null})))}const dateLabel=item.dateLabel||(item.completedAt?new Date(item.completedAt).toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");return{...item,id:item.id??null,dateLabel,paper:item.paper||((Array.isArray(item.papers)&&item.papers[0])||"cdp"),paperTitle:item.paperTitle||((Array.isArray(item.papers)&&item.papers.join(" · "))||"अभ्यास टेस्ट"),score:Number(item.score??item.correctCount??0),total:Number(item.total??item.questionCount??items.length),items}}
+function attemptFingerprint(item){return item.id!=null?"id:"+item.id:[item.completedAt||item.dateLabel||"",item.roll||"",item.paperTitle||"",item.score??"",item.total??"",JSON.stringify(item.items||[])].join("|")}
+function getAttempts(){const legacy=parseAttemptList("tetTestHistory"),current=parseAttemptList(HISTORY_KEY),all=new Map();[...legacy,...current].forEach(raw=>{const item=normalizeAttempt(raw);if(!item)return;const key=attemptFingerprint(item),previous=all.get(key);all.set(key,previous?{...previous,...item,items:item.items.length?item.items:previous.items}:item)});const list=[...all.values()].sort((a,b)=>{const left=Date.parse(a.completedAt||a.dateLabel||"")||0,right=Date.parse(b.completedAt||b.dateLabel||"")||0;return right-left});try{const serialized=JSON.stringify(list);if(localStorage.getItem(HISTORY_KEY)!==serialized)localStorage.setItem(HISTORY_KEY,serialized)}catch(error){console.warn("पुरानी टेस्ट हिस्ट्री को स्थानीय रूप से पढ़/सहेज नहीं सके",error)}return list}
+
+function saveAttempt(att){const list=getAttempts();list.unshift(normalizeAttempt(att));try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list));}catch(error){console.warn("टेस्ट हिस्ट्री स्थानीय रूप से सहेजी नहीं जा सकी",error)}}
 
 function renderAttemptHistory(){
   const card=$("#attemptHistoryCard"), listEl=$("#attemptHistoryList");
@@ -247,14 +255,17 @@ function startExam(){
   $("#home").classList.add("hidden");$("#result").classList.add("hidden");$("#exam").classList.remove("hidden");
   drawExam();
   clearInterval(timerId);
-  timerId=setInterval(()=>{st.left--;if(st.left<=0)submitExam();else updateTimer();},1000);
+  timerId=setInterval(()=>{st.left--;if(st.left<=0)submitExam(false);else updateTimer();},1000);
 }
 $("#start").onclick=startExam;
+renderAttemptHistory();
 
 function updateTimer(){
   const el=$("#timerText"); if(!el||!st)return;
-  const m=String(Math.floor(st.left/60)).padStart(2,"0"), s=String(st.left%60).padStart(2,"0");
-  el.textContent=`${m}:${s}`;
+  const h=String(Math.floor(st.left/3600)).padStart(2,"0");
+  const m=String(Math.floor((st.left%3600)/60)).padStart(2,"0");
+  const s=String(st.left%60).padStart(2,"0");
+  el.textContent=`${h}:${m}:${s}`;
 }
 
 function drawExam(){
@@ -264,7 +275,7 @@ function drawExam(){
     <div class="examhead">
       <div class="headtitle"><b>${st.paperTitle}</b><small>${selectedLevelLabel}</small></div>
       <div>हल: <b id="attCount">${att}</b>/${st.qs.length}</div>
-      <div class="timerbox">समय: <b id="timerText">--:--</b></div>
+      <div class="timerbox">समय शेष: <b id="timerText">--:--:--</b></div>
     </div>
     <div class="examwrap"><div class="examgrid">
       <div class="examcard">
@@ -296,7 +307,9 @@ function drawExam(){
   $("#submitBtn").onclick=submitExam;
 }
 
-function submitExam(){
+function submitExam(manual=true){
+  if(!st)return;
+  if(manual&&!window.confirm("क्या आप सच में परीक्षा जमा करना चाहते हैं? जमा करने के बाद आप अपने उत्तर नहीं बदल पाएँगे।"))return;
   clearInterval(timerId);
   let score=0;
   const items=st.qs.map((q,i)=>{
@@ -334,6 +347,12 @@ function tickCountdown(){
 }
 tickCountdown();
 setInterval(tickCountdown,1000);
+
+let deferredInstallPrompt=null;
+const installButton=$("#installApp");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;if(installButton)installButton.hidden=false});
+if(installButton)installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt)return;const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;await promptEvent.prompt();await promptEvent.userChoice});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(installButton)installButton.hidden=true});
 
 window.addEventListener("load",()=>{
   const splash=$("#appSplash");
