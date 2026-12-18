@@ -1,4 +1,4 @@
-const CACHE_NAME = "cg-tet-v7";
+const CACHE_NAME = "cg-tet-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,17 +31,17 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  const isHtmlRequest =
+  const isHtml =
     event.request.mode === "navigate" ||
     event.request.destination === "document";
 
-  if (isHtmlRequest) {
+  if (isHtml) {
     event.respondWith(
       fetch(event.request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", clone));
-          return response;
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          return res;
         })
         .catch(() => caches.match("./index.html"))
     );
@@ -51,12 +51,12 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+      return fetch(event.request).then((res) => {
+        if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
-        return response;
+        return res;
       });
     })
   );
