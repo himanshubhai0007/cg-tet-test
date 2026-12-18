@@ -54,12 +54,47 @@ function move(d){if(d>0&&st.idx<T[st.sec][3]-1)st.idx++;else if(d<0&&st.idx>0)st
 function confirm(){let total=T.reduce((a,s)=>a+s[3],0),n=Object.keys(st.ans).length;$("#modal").innerHTML='<div style="position:fixed;inset:0;background:#0009;display:grid;place-items:center"><section class="card"><h2>परीक्षा जमा करें?</h2><p>'+n+' उत्तर दिए · '+(total-n)+' सवालों के उत्तर नहीं दिए। जमा करने के बाद उत्तर बदले नहीं जा सकेंगे।</p><button id="back">परीक्षा पर वापस जाएँ</button> <button class="primary" id="yes">अंतिम रूप से जमा करें</button></section></div>';$("#back").onclick=()=>$("#modal").innerHTML="";$("#yes").onclick=()=>submit(false)}
 function submit(auto){if(!st)return;clearInterval(st.timer);let score=0,rows='',reviewRows='',total=T.reduce((a,s)=>a+s[3],0),wrongCount=0,allHaveKeys=true;const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));T.forEach(s=>{let c=0;bank[s[0]].forEach((q,i)=>{let chosen=st.ans[s[0]+':'+i],hasKey=Number.isInteger(q.answer),isCorrect=hasKey&&chosen===q.answer;if(!hasKey)allHaveKeys=false;else if(isCorrect)c++;else if(chosen!==undefined)wrongCount++;reviewRows+='<tr class="'+(!hasKey?'pending-row':isCorrect?'right-row':'wrong-row')+'"><td><b>प्रश्न '+(i+1)+'</b><br>'+esc(q.q)+'</td><td>'+(chosen===undefined?'उत्तर नहीं दिया':L[chosen]+'. '+esc(q.options[chosen]))+'</td><td>'+(hasKey?L[q.answer]+'. '+esc(q.options[q.answer]):'—')+'</td><td>'+(!hasKey?'जाँच बाकी':isCorrect?'सही':chosen===undefined?'छूटा':'गलत')+'</td></tr>'});score+=c;rows+='<p style="border-bottom:1px solid #ddd;padding:8px">'+s[1]+' <b style="float:right">'+(bank[s[0]].every(q=>Number.isInteger(q.answer))?c+' / '+s[3]:'अंक अभी उपलब्ध नहीं')+'</b></p>'});try{const history=JSON.parse(localStorage.getItem('tetTestHistory')||'[]');const savedHistory=Array.isArray(history)?history:[];const scorableQuestions=T.reduce((n,s)=>n+bank[s[0]].filter(q=>Number.isInteger(q.answer)).length,0);savedHistory.push({completedAt:new Date().toISOString(),name:st.name||'परीक्षार्थी',roll:st.roll||'',level:st.level,papers:T.map(s=>s[1]),questionCount:total,answeredCount:Object.keys(st.ans).length,correctCount:score,wrongCount,unansweredCount:total-Object.keys(st.ans).length,scorableQuestions,answerKeyComplete:allHaveKeys,answers:st.ans});localStorage.setItem('tetTestHistory',JSON.stringify(savedHistory.slice(-100)));}catch(e){console.warn('Score history could not be saved locally',e);}$('#exam').classList.add('hidden');$('#result').classList.remove('hidden');$('#result').innerHTML='<main class="wrap"><section class="card"><h1>'+(auto?'समय पूरा हुआ — परीक्षा जमा हो गई':'परीक्षा सफलतापूर्वक जमा हो गई')+'</h1><p>'+st.name+' · '+st.roll+'</p><div class="score">'+(allHaveKeys?score+' <small style="font-size:20px;color:#69778d">/ '+total+' अंक</small>':'अभी अंक नहीं निकाले गए')+'</div><p>'+Object.keys(st.ans).length+' उत्तर दिए · '+(total-Object.keys(st.ans).length)+' सवालों के उत्तर नहीं दिए</p>'+(!allHaveKeys?'<p class="muted">इस पेपर की उत्तर कुंजी मिलने पर अंक और गलत जवाब जाँचे जा सकेंगे।</p>':'<p>'+wrongCount+' गलत जवाब</p>')+rows+'<details open style="margin:18px 0"><summary><b>सवालों की समीक्षा · गलत सवाल लाल रंग में</b></summary><div style="overflow:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th>सवाल</th><th>आपका जवाब</th><th>सही जवाब</th><th>नतीजा</th></tr></thead><tbody>'+reviewRows+'</tbody></table></div></details><button class="primary" id="returnHome">अभ्यास पृष्ठ पर वापस जाएँ</button></section></main>';$('#returnHome').onclick=()=>location.reload();st=null}
 </script><script>
-if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
+      console.error('Service Worker registration failed:', error);
+    });
+  });
+}
 
-let deferredInstallPrompt; const installButton=document.getElementById('installApp');
-window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); deferredInstallPrompt=event; if(installButton){installButton.hidden=false;installButton.classList.add('show');} });
-if(installButton){installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt){alert('ब्राउज़र मेन्यू खोलकर “ऐप इंस्टॉल करें” या “होम स्क्रीन पर जोड़ें” चुनें।');return;}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.hidden=true;});}
-window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true;});
+let deferredInstallPrompt = null;
+const installButton = document.getElementById('installApp');
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installButton) {
+    installButton.hidden = false;
+    installButton.disabled = false;
+  }
+});
+
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    const installPromptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    installButton.disabled = true;
+    await installPromptEvent.prompt();
+    const choice = await installPromptEvent.userChoice;
+    if (choice.outcome !== 'accepted') {
+      installButton.disabled = false;
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installButton) {
+    installButton.hidden = true;
+    installButton.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
