@@ -139,7 +139,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
   <section class="card">
     <small style="color:#255bd4;font-weight:bold">परीक्षार्थी का अभ्यास सत्र</small>
     <h1>विभागीय टीईटी कंप्यूटर आधारित अभ्यास परीक्षा</h1>
-    <span class="muted">बाल विकास अभ्यास सेट 1 और बाल विकास अभ्यास 2 उपलब्ध हैं</span>
+    <span class="muted">बाल विकास अभ्यास सेट 1, बाल विकास अभ्यास 2 और बाल विकास अभ्यास 3 उपलब्ध हैं</span>
   </section>
   <section class="card">
     <small style="color:#255bd4;font-weight:bold">परीक्षा तक शेष समय</small>
@@ -152,7 +152,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
     <h3>अभ्यास प्रश्नपत्र चुनें</h3>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp" checked> बाल विकास अभ्यास सेट 1</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp2026"> बाल विकास अभ्यास 2</label>
-    <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp3" disabled> बाल विकास अभ्यास 3</label>
+    <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp3"> बाल विकास अभ्यास 3</label>
   </section>
   <section class="card">
     <h3>परीक्षार्थी विवरण</h3>
@@ -188,15 +188,49 @@ const seedCDP = [
 const seed2026 = [
   {q:"वंशानुक्रम से कौन सा नियम या सिद्धांत संबंधित नहीं है?",options:["बीजकोष की निरंतरता का नियम","प्रत्यागमन का नियम","आगमन का नियम","मेंडल का नियम"],answer:2}
 ];
+const seed3 = [
+  {q:"हयुरिस्टिक है-",options:["अनुभवसिध्द नियम","एक प्रोटोकॉल","एक रणनीति","एक गलती"],answer:2},
+  {q:"छात्रों की बहस करने की क्षमता का आकलन करने के लिए निम्नलिखित में से कौन से प्रकार का आकलन अधिक फायदेमंद होगा?",options:["रचनात्मक मूल्यांकन","पोर्टफोलियो मूल्यांकन","योगात्मक मूल्यांकन","प्रदर्शन मूल्यांकन"],answer:3},
+  {q:"नीचे दिये गये कथन एवं उसके तर्क पर ध्यान दे एवं दिये गये उत्तर कूट संकेतो में से सही उत्तर का चयन करें-\nकथन : दैहिक उत्तेजना के आधार पर यह पता लगाया जा सकता है की व्यक्ति झूठ बोल रहा है या सचा\nतर्क : झूठ बोलना एक तरह की संज्ञानात्मक अनुक्रिया है।",options:["कथन तथा तर्क दोनों सही है।","कथन सही है परन्तु तर्क गलत है।","तर्क सही है किन्तु कथन गलत है।","कथन तथा तर्क दोनों गलत है।"],answer:1},
+  {q:"बहुसांस्कृतिक कक्षाकक्ष के मूल्यांकन में एक शिक्षक यह सुनिश्चित करेगा-",options:["मूल्यांकन उपकरण विश्वसनीय एवं वैध है।","छात्रों के सामाजिक सांस्कृतिक संदर्भ को ध्यान देना","विद्यालय प्रशासकों के अपेक्षाओं के अनुसार न्यूनतम अधिगम स्तर का अनुपालन हो","मूल्यांकन उपकरण मानकीकृत हो"],answer:1},
+  {q:"विस्मरण की प्रक्रिया में निम्नलिखित पदों को सही क्रम में बताये-\n(a) कविता\n(b) निरर्थक पद\n(c) गद्यांश\n(d) सूज्ञ-आधृत सीखना\nदिये गये कूट संकेतों के आधार पर उत्तर दे-",options:["(b), (c), (a), (d)","(b), (a), (c), (d)","(a), (c), (d), (b)","(d), (c), (b), (a)"],answer:0},
+  {q:"किसी अन्य व्यक्ति की मदत करने के कार्य को कहा जाता है-",options:["सामाजिक सहारा","सामाजिक सहायता","समाज में व्यवहार","समाज-समर्थक व्यवहार"],answer:3},
+  {q:"निम्नलिखित में से सीखने को किस श्रेणी में सम्मिलित किया जायेगा?",options:["सिर्फ अभ्यास के कारण व्यवहार में होने वाला परिवर्तन","अभ्यास एवं अनुभव दोनों के कारण व्यवहार में होने वाला परिवर्तन","अभ्यास, अनुभव एवं अन्तोर्द (drive) के कारण व्यवहार में होने वाला परिवर्तन","उपर्युक्त में से सभी तरह के परिवर्तन को"],answer:1},
+  {q:"स्मृति मे सुधार तब हो सकता है जब सीखी जानेवाली जाणकारी-",options:["व्यवस्थित हो","लिखित हो","मौखिक हो","विस्तार से हो"],answer:0},
+  {q:"कामुकता को मनोसामाजिक सिध्दान्तकार किसके परिणाम स्वरूप देखता है?",options:["वातावरणीय कारक","हार्मोनल असामान्यता","लिंग गुणसुत्र की असामान्यता","जैविक कारकों का संयोजन"],answer:0},
+  {q:"यदि किसी बच्चे की मानसिक आयु 5 वर्ष और कालानुक्रमिक आयु 4 वर्ष है तों बच्चे का IQ क्या होगा?",options:["80","100","120","125"],answer:3},
+  {q:"व्यक्तिगत भिन्नताओं को पूरा करने में शिक्षक की क्या भूमिका होनी चाहिये?",options:["व्यक्तियों की योग्यता, रूचि एवं अभिक्षमताओं को जानने का प्रयास करें","पाठ्यक्रम को व्यक्तियों की आवश्यकताओं के अनुसार समायोजित करने का प्रयास करें","(A) एवं (B) दोनों","इनमें से कोई नहीं"],answer:2},
+  {q:"बच्चे के बुध्दि एवं विकास का अध्ययन करने की सर्वोत्तम विधि है-",options:["मनोविश्लेषणात्मक विधि","तुलनात्मक विधि","विकासात्मक विधि","सांख्यिकीय विधि"],answer:2},
+  {q:"सामाजिक संज्ञानात्मक मानचित्र क्या है?",options:["बच्चों में जटिल समूहों या समूहों को समझने के लिये उपयोगी","यह पूँछकर प्राप्त किया जायेगा कि 'क्या ऐसे लोग है जो विद्यालय में एक साथ बहुत घूमते है?'","विभिन्न स्त्रोतो से मिली जानकारी को मिलाकर प्राप्त किया जायेगा","उपरोक्त सभी"],answer:3},
+  {q:"वायगोत्स्की ने भाषा को माना है एक-",options:["सांस्कृतिक उपकरण","मजा/मनोरंजन","अद्वितीय","व्यर्थ"],answer:0},
+  {q:"नीचे दिये गये कथन एवं उसके तर्क पर ध्यान दे एवं दिये गये कुट संकेतों में से सही का चयन करें।\nकथन : आक्रमकता कुंठा से उत्पन्न होती है।\nकारण : सभी तरह की कुंठा आक्रमकता को जन्म देती है।\nउत्तर कूट संकेत-",options:["कथन तथा कारण दोनों सही है।","कथन सही परंतु कारण गलत है।","कारण सही किंतु कथन गलत है।","कथन तथा कारण दोनों गलत है।"],answer:1},
+  {q:"विशिष्ट शिक्षा का सर्वप्रथम विकास हुआ था-",options:["अमेरिका में","यूरोप में","भारत में","चीन में"],answer:1},
+  {q:"\"अधिगम असमर्थता\" शब्द किसने सुझाया?",options:["किर्क","फोरबेस","काबेल","टोरेन्स"],answer:0},
+  {q:"\"अपसारी चिन्तन, सृजनात्मकता से सम्बंधित होता है।\" यह कथन है-",options:["बर्ट","स्टेफेन","गिलफोर्ड","विलकिन्स"],answer:2},
+  {q:"प्रतिभाशाली बालक की पहचान है-",options:["शैक्षिक-लब्धि","बुध्दि-लब्धि","समायोजन","संवेग"],answer:1},
+  {q:"गलत विकल्प चुनिये-",options:["समावेशी शिक्षा, एकीकरण की प्रक्रिया को सुदृढ़ करती है।","समावेशी शिक्षा, शिक्षण अधिगम प्रक्रिया का विश्लेषण है।","समावेशी शिक्षा का आधार, समानता का सिध्दांत है।","समावेशी शिक्षा, समाज से समायोजन में सहायक है।"],answer:1},
+  {q:"आनुवंशिकता को एक ------- सामाजिक संरचना के रूप में माना जाता है।",options:["माध्यमिक","गतिशील","स्थिर","प्राथमिक"],answer:1},
+  {q:"सीखना का सबसे उपयुक्त अर्थ है-",options:["कौशलों का अधिग्रहण","ज्ञान का समावेश","व्यवहार में संशोधन","व्यक्तिगत समायोजन"],answer:2},
+  {q:"एक इतिहास शिक्षक ने प्राचीन भारतीय वास्तुकला पढ़ाते हुये छात्रों के लिये स्थानीय ऐतिहासिक स्मारकों का दौरा आयोजित किया। यह एक उदाहरण हैं-",options:["गतिविधि आधारित शिक्षण","अनुभवात्मक शिक्षण","मिश्रित शिक्षण","प्रायोजना आधारित शिक्षण"],answer:1},
+  {q:"सीखना है-",options:["व्यवहार में परिवर्तन","अनुभव का परिणाम","व्यवहार में अपेक्षाकृत स्थायी परिवर्तन","उपरोक्त सभी"],answer:3},
+  {q:"पर्यावरण अध्ययन पढ़ाने के लिये निम्नलिखित में से कौन सा उद्देश्य आवश्यक नहीं है?",options:["भौतिक एवं सामाजिक परिवेश के प्रति संवेदनशीलता विकसित करना","बुनियादी वैज्ञानिक अवधारणा और सिध्दांतों को याद करने के लिये","पर्यावरण का पता लगाने के अवसर प्रदान करना","अवलोकन, माप, भविष्यवाणी (पूर्व सूचना) और वर्गीकरण जैसे कौशल विकसित करना"],answer:1},
+  {q:"शिक्षा का मुख्य उद्देश्य होता है व्यक्ति के/की का विकास करना।",options:["ज्ञान","शरीर","व्यक्तित्व","बुध्दिमत्ता"],answer:2},
+  {q:"बच्चे के लिये निःशुल्क एवं अनिवार्य शिक्षा का अधिकार अधिनियम कितने वर्ष के बच्चे के लिये लागू हैं?",options:["6-14 वर्ष","7-13 वर्ष","5-11 वर्ष","6-12 वर्ष"],answer:0},
+  {q:"निम्नलिखित में से कौन सा अध्ययन कौशल नहीं है?",options:["औपचारिक रिपोर्ट लिखना","नोट लेना","शब्दकोश का उपयोग करना","एक विश्वकोश से जानकारी प्राप्त करना"],answer:0},
+  {q:"शिक्षण के समझ स्तर में शामिल हैं\n(I) स्मृति\n(II) योग्यता\n(III) अंतर्दृष्टी\n(IV) रचनात्मकता",options:["(I) & (II)","(II) & (III)","(I) & (III)","(II) & (IV)"],answer:2},
+  {q:"विद्यालय आधारित सतत् एवं व्यापक मूल्यांकन विद्यार्थियों के लिये उपयोगी है-",options:["तनाव को कम करें","मूल्यांकन नियमित करें","अपने कार्य का मूल्यांकन स्वयं करें","उपरोक्त में से सभी"],answer:3}
+];
 
 try { bank = JSON.parse(localStorage.tetBank || "{}"); } catch {}
 if (!Array.isArray(bank.cdp) || !bank.cdp.length) bank.cdp = seedCDP;
 if (!Array.isArray(bank.cdp2026) || !bank.cdp2026.length) bank.cdp2026 = seed2026;
+if (!Array.isArray(bank.cdp3) || !bank.cdp3.length) bank.cdp3 = seed3;
 localStorage.setItem("tetBank", JSON.stringify(bank));
 
 function parseAttemptList(key){try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data:[]}catch{return[]}}
-function attemptSectionKey(label){if(String(label).includes("2026")||String(label).includes("अभ्यास 2"))return"cdp2026";if(String(label).includes("अभ्यास सेट 1"))return"cdp";return bank[label]?label:null}
-function normalizeAttempt(item){if(!item||typeof item!=="object")return null;const answers=item.answers&&typeof item.answers==="object"?item.answers:{};let items=Array.isArray(item.items)?item.items.slice():[];if(!items.length){let groups=Array.isArray(item.questionSnapshots)?item.questionSnapshots:[];if(!groups.length){const labels=Array.isArray(item.papers)?item.papers:[item.paperTitle||item.paper].filter(Boolean);let keys=labels.map(attemptSectionKey).filter(Boolean);if(!keys.length)keys=[...new Set(Object.keys(answers).map(key=>key.split(":")[0]))];groups=keys.map(key=>({key,title:key==="cdp2026"?"बाल विकास अभ्यास 2":"बाल विकास अभ्यास सेट 1",questions:Array.isArray(bank[key])?bank[key]:[]}))}items=groups.flatMap(group=>(Array.isArray(group.questions)?group.questions:[]).map((question,index)=>({q:question.q||"",options:Array.isArray(question.options)?question.options:[],userAns:answers[group.key+":"+index]??null,correctAns:Number.isInteger(question.answer)?question.answer:null})))}const dateLabel=item.dateLabel||(item.completedAt?new Date(item.completedAt).toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");return{...item,id:item.id??null,dateLabel,paper:item.paper||((Array.isArray(item.papers)&&item.papers[0])||"cdp"),paperTitle:item.paperTitle||((Array.isArray(item.papers)&&item.papers.join(" · "))||"अभ्यास टेस्ट"),score:Number(item.score??item.correctCount??0),total:Number(item.total??item.questionCount??items.length),items}}
+function attemptSectionKey(label){if(String(label).includes("अभ्यास 3")||String(label).toLowerCase().includes("cdp3"))return"cdp3";if(String(label).includes("2026")||String(label).includes("अभ्यास 2"))return"cdp2026";if(String(label).includes("अभ्यास सेट 1"))return"cdp";return bank[label]?label:null}
+function paperLabelFromKey(key){if(key==="cdp3")return"बाल विकास अभ्यास 3";if(key==="cdp2026")return"बाल विकास अभ्यास 2";return"बाल विकास अभ्यास सेट 1"}
+function normalizeAttempt(item){if(!item||typeof item!=="object")return null;const answers=item.answers&&typeof item.answers==="object"?item.answers:{};let items=Array.isArray(item.items)?item.items.slice():[];if(!items.length){let groups=Array.isArray(item.questionSnapshots)?item.questionSnapshots:[];if(!groups.length){const labels=Array.isArray(item.papers)?item.papers:[item.paperTitle||item.paper].filter(Boolean);let keys=labels.map(attemptSectionKey).filter(Boolean);if(!keys.length)keys=[...new Set(Object.keys(answers).map(key=>key.split(":")[0]))];groups=keys.map(key=>({key,title:paperLabelFromKey(key),questions:Array.isArray(bank[key])?bank[key]:[]}))}items=groups.flatMap(group=>(Array.isArray(group.questions)?group.questions:[]).map((question,index)=>({q:question.q||"",options:Array.isArray(question.options)?question.options:[],userAns:answers[group.key+":"+index]??null,correctAns:Number.isInteger(question.answer)?question.answer:null})))}const dateLabel=item.dateLabel||(item.completedAt?new Date(item.completedAt).toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");return{...item,id:item.id??null,dateLabel,paper:item.paper||((Array.isArray(item.papers)&&item.papers[0])||"cdp"),paperTitle:item.paperTitle||((Array.isArray(item.papers)&&item.papers.join(" · "))||"अभ्यास टेस्ट"),score:Number(item.score??item.correctCount??0),total:Number(item.total??item.questionCount??items.length),items}}
 function attemptFingerprint(item){return item.id!=null?"id:"+item.id:[item.completedAt||item.dateLabel||"",item.roll||"",item.paperTitle||"",item.score??"",item.total??"",JSON.stringify(item.items||[])].join("|")}
 function getAttempts(){const legacy=parseAttemptList("tetTestHistory"),current=parseAttemptList(HISTORY_KEY),all=new Map();[...legacy,...current].forEach(raw=>{const item=normalizeAttempt(raw);if(!item)return;const key=attemptFingerprint(item),previous=all.get(key);all.set(key,previous?{...previous,...item,items:item.items.length?item.items:previous.items}:item)});const list=[...all.values()].sort((a,b)=>{const left=Date.parse(a.completedAt||a.dateLabel||"")||0,right=Date.parse(b.completedAt||b.dateLabel||"")||0;return right-left});try{const serialized=JSON.stringify(list);if(localStorage.getItem(HISTORY_KEY)!==serialized)localStorage.setItem(HISTORY_KEY,serialized)}catch(error){console.warn("पुरानी टेस्ट हिस्ट्री को स्थानीय रूप से पढ़/सहेज नहीं सके",error)}return list}
 
@@ -247,7 +281,7 @@ $("#changeLevel").onclick=()=>{$("#home").classList.add("hidden");$("#levelStep"
 
 function startExam(){
   const paper=$('input[name="paper"]:checked')?.value||"cdp";
-  const paperTitle=paper==="cdp2026"?"बाल विकास अभ्यास 2":"बाल विकास अभ्यास सेट 1";
+  const paperTitle=paperLabelFromKey(paper);
   const qs=(bank[paper]||[]).map(q=>({...q,options:[...q.options]}));
   if(!qs.length){$("#loginerr").textContent="इस सेट में प्रश्न उपलब्ध नहीं हैं।";return;}
   $("#loginerr").textContent="";
