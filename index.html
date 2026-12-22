@@ -31,7 +31,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .hidden{display:none!important}
 .err{color:#c94545;font-size:13px}
 .score{font-size:48px;color:#255bd4;font-weight:bold}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
 .stats div{background:#f5f7fb;padding:12px;border-radius:7px;flex:1;min-width:110px}
 .stats b{display:block;font-size:19px}
 .countdown-grid{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
@@ -93,7 +93,6 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .right-row{background:#ecf8f1}
 .pending-row{background:#fff9e8;color:#715819}
 .wrong-row{background:#fff0ee;color:#9c2828}
-.table-wrap{overflow-x:auto;margin-top:16px}
 @media(max-width:850px){.grid,.examgrid,.level-cards{grid-template-columns:1fr}.palette{grid-template-columns:repeat(6,1fr)}.attempt-history-item{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
@@ -271,18 +270,6 @@ function getAttempts(){const legacy=parseAttemptList("tetTestHistory"),current=p
 
 function saveAttempt(att){const list=getAttempts();list.unshift(normalizeAttempt(att));try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list));}catch(error){console.warn("टेस्ट हिस्ट्री स्थानीय रूप से सहेजी नहीं जा सकी",error)}}
 
-function buildReviewRows(items){
-  return items.map((it,i)=>{
-    const isUnanswered = it.userAns==null;
-    const isCorrect = !isUnanswered && it.userAns===it.correctAns;
-    const cls = isUnanswered ? "pending-row" : (isCorrect ? "right-row" : "wrong-row");
-    const status = isUnanswered ? "छोड़ा गया" : (isCorrect ? "सही" : "गलत");
-    const u = isUnanswered ? "छोड़ा गया" : (`${L[it.userAns]}) ${it.options[it.userAns]??"-"}`);
-    const c = it.correctAns==null ? "-" : (`${L[it.correctAns]}) ${it.options[it.correctAns]??"-"}`);
-    return `<tr class="${cls}"><td>${i+1}</td><td>${it.q}</td><td><b>${status}</b></td><td>${u}</td><td>${c}</td></tr>`;
-  }).join("");
-}
-
 function renderAttemptHistory(){
   const card=$("#attemptHistoryCard"), listEl=$("#attemptHistoryList");
   const list=getAttempts();
@@ -299,13 +286,18 @@ function renderAttemptHistory(){
 
 function openHistoryModal(idx){
   const a=getAttempts()[idx]; if(!a)return;
-  const rows=buildReviewRows(a.items);
+  const rows=a.items.map((it,i)=>{
+    const cls=it.userAns==null?"pending-row":(it.userAns===it.correctAns?"right-row":"wrong-row");
+    const u=it.userAns==null?"छोड़ा गया":(it.options[it.userAns]??"-");
+    const c=it.correctAns==null?"-":(it.options[it.correctAns]??"-");
+    return `<tr class="${cls}"><td>${i+1}</td><td>${it.q}</td><td>${u}</td><td>${c}</td></tr>`;
+  }).join("");
   $("#modal").innerHTML=`<div class="card" style="position:fixed;inset:20px;z-index:9999;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
       <h3>${a.paperTitle} (${a.score}/${a.total})</h3>
       <button type="button" id="closeModal">बंद करें</button>
     </div>
-    <div class="table-wrap"><table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${rows}</tbody></table>
   </div>`;
   $("#closeModal").onclick=()=>$("#modal").innerHTML="";
 }
@@ -387,12 +379,10 @@ function submitExam(manual=true){
   if(!st)return;
   if(manual&&!window.confirm("क्या आप सच में परीक्षा जमा करना चाहते हैं? जमा करने के बाद आप अपने उत्तर नहीं बदल पाएँगे।"))return;
   clearInterval(timerId);
-  let score=0, wrong=0, skipped=0;
+  let score=0;
   const items=st.qs.map((q,i)=>{
     const userAns=st.ans[i];
-    if(userAns===null) skipped++;
-    else if(userAns===q.answer) score++;
-    else wrong++;
+    if(userAns!==null && userAns===q.answer) score++;
     return {q:q.q,options:q.options,userAns,correctAns:q.answer};
   });
   saveAttempt({
@@ -407,27 +397,11 @@ function submitExam(manual=true){
   });
   $("#exam").classList.add("hidden");
   $("#result").classList.remove("hidden");
-  $("#result").innerHTML=`<div class="wrap">
-    <div class="card">
-      <h2>परिणाम: ${st.paperTitle}</h2>
-      <div class="score">${score} / ${st.qs.length}</div>
-      <div class="stats">
-        <div>सही उत्तर<b style="color:#218b53">${score}</b></div>
-        <div>गलत उत्तर<b style="color:#9c2828">${wrong}</b></div>
-        <div>छोड़े गए<b style="color:#715819">${skipped}</b></div>
-      </div>
-      <p><button type="button" class="primary" id="backHome">होम / पुराने टेस्ट देखें</button></p>
-    </div>
-    <div class="card">
-      <h3>उत्तर कुंजी और समीक्षा</h3>
-      <div class="table-wrap">
-        <table class="history-review-table">
-          <thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead>
-          <tbody>${buildReviewRows(items)}</tbody>
-        </table>
-      </div>
-    </div>
-  </div>`;
+  $("#result").innerHTML=`<div class="wrap"><div class="card">
+    <h2>परिणाम: ${st.paperTitle}</h2>
+    <div class="score">${score} / ${st.qs.length}</div>
+    <p><button type="button" class="primary" id="backHome">होम / पुराने टेस्ट देखें</button></p>
+  </div></div>`;
   $("#backHome").onclick=()=>{$("#result").classList.add("hidden");$("#home").classList.remove("hidden");renderAttemptHistory();};
 }
 
