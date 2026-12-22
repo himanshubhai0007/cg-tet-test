@@ -117,30 +117,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
   <button id="installApp" class="install-button" type="button" hidden>मोबाइल ऐप इंस्टॉल करें</button>
 </header>
 
-<div id="levelStep" class="wrap">
-  <section class="card">
-    <small style="color:#255bd4;font-weight:bold">विभागीय टीईटी · कंप्यूटर आधारित अभ्यास परीक्षा</small>
-    <h1>अपनी कक्षा का स्तर चुनें</h1>
-    <p class="muted">दोनों स्तरों पर अभी बाल विकास के अभ्यास प्रश्नपत्र उपलब्ध हैं।</p>
-  </section>
-  <section class="grid level-cards">
-    <article class="card level-card">
-      <div class="level-number">1–5</div><h2>प्राथमिक विद्यालय</h2><p>कक्षा 1 से 5 तक</p>
-      <button class="primary" id="choosePrimary" type="button">प्राथमिक चुनें</button>
-    </article>
-    <article class="card level-card">
-      <div class="level-number">6–8</div><h2>मिडिल स्कूल</h2><p>कक्षा 6 से 8 तक</p>
-      <button class="primary" id="chooseMiddle" type="button">मिडिल स्कूल चुनें</button>
-    </article>
-  </section>
-  <section class="card disclaimer"><b>अस्वीकरण</b><p>यह केवल अभ्यास के लिए बनाई गई डेमो टेस्ट वेबसाइट है।</p></section>
-</div>
-
-<div id="home" class="wrap hidden">
-  <section class="card level-banner">
-    <b>चुना गया स्तर: <span id="levelDisplay"></span></b>
-    <button id="changeLevel" type="button">कक्षा बदलें</button>
-  </section>
+<div id="home" class="wrap">
   <section class="card">
     <small style="color:#255bd4;font-weight:bold">परीक्षार्थी का अभ्यास सत्र</small>
     <h1>विभागीय टीईटी कंप्यूटर आधारित अभ्यास परीक्षा</h1>
@@ -161,22 +138,10 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp4"> बाल विकास अभ्यास 4 (30 प्रश्न)</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp5"> बाल विकास अभ्यास 5 (30 प्रश्न)</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp6"> बाल विकास अभ्यास 6 (30 प्रश्न)</label>
-    <div class="real-ts-row">
-      <div>
-        <strong>Real Test Series (CDP)</strong>
-        <div class="muted" style="font-size:13px">अलग पेज पर फुल-लेंथ CDP टेस्ट सेट्स (बाद में प्रश्न जोड़ने के लिए तैयार)</div>
-      </div>
-      <button type="button" class="primary" id="openRealTestSeries">Real Test Series खोलें →</button>
-    </div>
   </section>
   <section class="card">
-    <h3>परीक्षार्थी विवरण</h3>
-    <p class="muted demo-hint">डेमो है: कोई भी नाम या अनुक्रमांक भर सकते हैं।</p>
-    <div class="fields">
-      <div class="field"><label>अनुक्रमांक</label><input id="roll" placeholder="अभ्यास अनुक्रमांक"></div>
-      <div class="field"><label>जन्मतिथि</label><input id="dob" type="date"></div>
-      <div class="field"><label>नाम</label><input id="name" placeholder="नाम"></div>
-    </div>
+    <h3>अभ्यास परीक्षा</h3>
+    <p class="muted">ऊपर से बाल विकास का सेट चुनें और परीक्षा शुरू करें।</p>
     <p><button class="primary" id="start" type="button">अभ्यास परीक्षा शुरू करें →</button></p>
     <div id="loginerr" class="err"></div>
   </section>
@@ -184,6 +149,15 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
     <h3>पुराने टेस्ट</h3>
     <p class="muted">इस डिवाइस पर सहेजे गए टेस्ट कभी भी खोलकर देखें।</p>
     <div id="attemptHistoryList" class="attempt-history-list"></div>
+  </section>
+  <section class="card">
+    <div class="real-ts-row" style="margin-top:0;padding-top:0;border-top:0">
+      <div>
+        <strong>Real Test Series (CDP)</strong>
+        <div class="muted" style="font-size:13px">अलग पेज पर फुल-लेंथ CDP टेस्ट सेट्स</div>
+      </div>
+      <button type="button" class="primary" id="openRealTestSeries">Real Test Series खोलें →</button>
+    </div>
   </section>
 </div>
 
@@ -229,7 +203,7 @@ function writeStorage(key, val){
 const BANK_VERSION = "tetBank_v4_30q";
 const HISTORY_KEY = "tetAttempts_v1";
 const L = ["A","B","C","D"];
-let bank = {}, st = null, timerId = null, selectedLevel = "", selectedLevelLabel = "", deferredPrompt = null;
+let bank = {}, st = null, timerId = null, selectedLevel = "", selectedLevelLabel = "सामान्य", deferredPrompt = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
   '&': '&amp;',
@@ -585,9 +559,9 @@ function startExam(paperKey, paperTitle){
   clearInterval(timerId);
   st = {
     paper: paperKey, paperTitle, level: selectedLevelLabel || "प्राथमिक (1–5)",
-    roll: ($("#roll").value || "").trim() || "DEMO-01",
-    name: ($("#name").value || "").trim() || "अभ्यार्थी",
-    dob: $("#dob").value || "", idx: 0,
+    roll: "DEMO-01",
+    name: "अभ्यार्थी",
+    dob: "", idx: 0,
     ans: Array(qs.length).fill(null), rev: Array(qs.length).fill(false),
     secLeft: qs.length * 60
   };
@@ -673,15 +647,7 @@ function finishExam(auto){
     </div>`;
   $("#backHomeFromRes").onclick = () => { $("#result").classList.add("hidden"); $("#home").classList.remove("hidden"); renderAttemptHistory(); };
 }
-function selectLevel(lvl, label){
-  selectedLevel = lvl; selectedLevelLabel = label;
-  $("#levelDisplay").textContent = label;
-  $("#levelStep").classList.add("hidden"); $("#home").classList.remove("hidden");
-  renderAttemptHistory();
-}
-$("#choosePrimary").onclick = () => selectLevel("primary", "प्राथमिक (1–5)");
-$("#chooseMiddle").onclick = () => selectLevel("middle", "मिडिल स्कूल (6–8)");
-$("#changeLevel").onclick = () => { $("#home").classList.add("hidden"); $("#levelStep").classList.remove("hidden"); };
+renderAttemptHistory();
 $("#openRealTestSeries").onclick = () => { renderRealTestSeries(); $("#home").classList.add("hidden"); $("#testSeriesPage").classList.remove("hidden"); };
 $("#backFromTestSeries").onclick = () => { $("#testSeriesPage").classList.add("hidden"); $("#home").classList.remove("hidden"); };
 $("#start").onclick = () => {
