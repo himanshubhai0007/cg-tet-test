@@ -74,13 +74,13 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .demo-hint{background:#eef4ff;padding:10px;border-radius:7px}
 .install-button{border:1px solid #93a9c7;background:#fff;color:#18395f;border-radius:7px;padding:8px 11px;font-weight:700;cursor:pointer}
 .install-button[hidden]{display:none}
-.app-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#285587 0,#193e68 36%,#10243d 100%);color:#fff;transition:opacity .55s ease,visibility .55s ease}
+.app-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#285587 0,#193e68 36%,#10243d 100%);color:#fff;transition:opacity .45s ease,visibility .45s ease}
 .app-splash.app-splash--done{opacity:0;visibility:hidden;pointer-events:none}
 .app-splash__icon{width:112px;height:112px;object-fit:contain}
 .app-splash__title{margin-top:20px;font-size:28px;font-weight:800}
 .app-splash__subtitle{margin-top:7px;color:#d9e8f9;font-size:15px}
 .app-splash__loader{width:150px;height:4px;margin-top:26px;border-radius:6px;background:#ffffff30;overflow:hidden}
-.app-splash__loader span{display:block;width:100%;height:100%;background:#fff;animation:splashLoad 1.35s ease-out both}
+.app-splash__loader span{display:block;width:100%;height:100%;background:#fff;animation:splashLoad 1.1s ease-out both}
 @keyframes splashLoad{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
 .attempt-history{margin-top:16px}
 .attempt-history-list{display:grid;gap:10px}
@@ -104,7 +104,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 <body>
 <div id="appSplash" class="app-splash" role="status" aria-label="CG TET Test खुल रहा है">
   <div style="text-align:center;padding:28px">
-    <img class="app-splash__icon" src="./icons/icon.svg" alt="">
+    <img class="app-splash__icon" src="./icons/icon.svg" alt="" onerror="this.style.display='none'">
     <div class="app-splash__title">CG TET Test</div>
     <div class="app-splash__subtitle">अभ्यास परीक्षा तैयार हो रही है</div>
     <div class="app-splash__loader"><span></span></div>
@@ -206,6 +206,26 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 <div id="modal"></div>
 
 <script>
+(function hideSplashFailSafe(){
+  const hide = () => {
+    const el = document.getElementById("appSplash");
+    if (el) el.classList.add("app-splash--done");
+  };
+  window.addEventListener("error", hide);
+  window.addEventListener("unhandledrejection", hide);
+  document.addEventListener("DOMContentLoaded", () => setTimeout(hide, 550));
+  window.addEventListener("load", () => setTimeout(hide, 700));
+  setTimeout(hide, 1400);
+})();
+
+const memStore = {};
+function readStorage(key){
+  try { return window.localStorage.getItem(key); } catch { return memStore[key] ?? null; }
+}
+function writeStorage(key, val){
+  try { window.localStorage.setItem(key, val); } catch { memStore[key] = val; }
+}
+
 const BANK_VERSION = "tetBank_v2_30q";
 const HISTORY_KEY = "tetAttempts_v1";
 const L = ["A","B","C","D"];
@@ -416,189 +436,152 @@ const REAL_TEST_SERIES = [
   {key:"rts4", title:"CDP Real Test Series 4", subtitle:"अभ्यास सेट (बाद में प्रश्न जोड़ें)", questions:[]}
 ];
 
-const DEFAULT_SETS = {
-  cdp: seedCDP,
-  cdp2026: seed2026,
-  cdp3: seed3,
-  cdp4: seed4,
-  cdp5: seed5,
-  cdp6: seed6
-};
+const DEFAULT_SETS = { cdp: seedCDP, cdp2026: seed2026, cdp3: seed3, cdp4: seed4, cdp5: seed5, cdp6: seed6 };
 
-try { bank = JSON.parse(localStorage.getItem("tetBank") || "{}"); } catch { bank = {}; }
-const savedVersion = localStorage.getItem("tetBankVersion") || "";
-const forceUpgrade = savedVersion !== BANK_VERSION;
-
+try { bank = JSON.parse(readStorage("tetBank") || "{}"); } catch { bank = {}; }
+const forceUpgrade = readStorage("tetBankVersion") !== BANK_VERSION;
 Object.entries(DEFAULT_SETS).forEach(([key, fallback]) => {
-  if (forceUpgrade || !Array.isArray(bank[key]) || bank[key].length < fallback.length) {
-    bank[key] = fallback;
-  }
+  if (forceUpgrade || !Array.isArray(bank[key]) || bank[key].length < fallback.length) bank[key] = fallback;
 });
-REAL_TEST_SERIES.forEach(ts => {
-  if (!Array.isArray(bank[ts.key])) bank[ts.key] = [...ts.questions];
-});
-try {
-  localStorage.setItem("tetBank", JSON.stringify(bank));
-  localStorage.setItem("tetBankVersion", BANK_VERSION);
-} catch {}
+REAL_TEST_SERIES.forEach(ts => { if (!Array.isArray(bank[ts.key])) bank[ts.key] = [...ts.questions]; });
+writeStorage("tetBank", JSON.stringify(bank));
+writeStorage("tetBankVersion", BANK_VERSION);
 
 function parseAttemptList(key){
-  try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data:[]}catch{return[]}
+  try { const d = JSON.parse(readStorage(key) || "[]"); return Array.isArray(d) ? d : []; } catch { return []; }
 }
 function attemptSectionKey(label){
-  const s=String(label);
-  const rts=REAL_TEST_SERIES.find(t=>s.includes(t.title)||s.toLowerCase().includes(t.key));
-  if(rts)return rts.key;
-  if(s.includes("अभ्यास 6")||s.toLowerCase().includes("cdp6"))return"cdp6";
-  if(s.includes("अभ्यास 5")||s.toLowerCase().includes("cdp5"))return"cdp5";
-  if(s.includes("अभ्यास 4")||s.toLowerCase().includes("cdp4"))return"cdp4";
-  if(s.includes("अभ्यास 3")||s.toLowerCase().includes("cdp3"))return"cdp3";
-  if(s.includes("2026")||s.includes("अभ्यास 2"))return"cdp2026";
-  if(s.includes("अभ्यास सेट 1"))return"cdp";
-  return bank[label]?label:null;
+  const s = String(label);
+  const rts = REAL_TEST_SERIES.find(t => s.includes(t.title) || s.toLowerCase().includes(t.key));
+  if (rts) return rts.key;
+  if (s.includes("अभ्यास 6") || s.toLowerCase().includes("cdp6")) return "cdp6";
+  if (s.includes("अभ्यास 5") || s.toLowerCase().includes("cdp5")) return "cdp5";
+  if (s.includes("अभ्यास 4") || s.toLowerCase().includes("cdp4")) return "cdp4";
+  if (s.includes("अभ्यास 3") || s.toLowerCase().includes("cdp3")) return "cdp3";
+  if (s.includes("2026") || s.includes("अभ्यास 2")) return "cdp2026";
+  if (s.includes("अभ्यास सेट 1")) return "cdp";
+  return bank[label] ? label : null;
 }
 function paperLabelFromKey(key){
-  const rts=REAL_TEST_SERIES.find(t=>t.key===key);
-  if(rts)return rts.title;
-  if(key==="cdp6")return"बाल विकास अभ्यास 6";
-  if(key==="cdp5")return"बाल विकास अभ्यास 5";
-  if(key==="cdp4")return"बाल विकास अभ्यास 4";
-  if(key==="cdp3")return"बाल विकास अभ्यास 3";
-  if(key==="cdp2026")return"बाल विकास अभ्यास 2";
-  return"बाल विकास अभ्यास सेट 1";
+  const rts = REAL_TEST_SERIES.find(t => t.key === key);
+  if (rts) return rts.title;
+  if (key === "cdp6") return "बाल विकास अभ्यास 6";
+  if (key === "cdp5") return "बाल विकास अभ्यास 5";
+  if (key === "cdp4") return "बाल विकास अभ्यास 4";
+  if (key === "cdp3") return "बाल विकास अभ्यास 3";
+  if (key === "cdp2026") return "बाल विकास अभ्यास 2";
+  return "बाल विकास अभ्यास सेट 1";
 }
 function normalizeAttempt(item){
-  if(!item||typeof item!=="object")return null;
-  const answers=item.answers&&typeof item.answers==="object"?item.answers:{};
-  let items=Array.isArray(item.items)?item.items.slice():[];
-  if(!items.length){
-    let groups=Array.isArray(item.questionSnapshots)?item.questionSnapshots:[];
-    if(!groups.length){
-      const labels=Array.isArray(item.papers)?item.papers:[item.paperTitle||item.paper].filter(Boolean);
-      let keys=labels.map(attemptSectionKey).filter(Boolean);
-      if(!keys.length)keys=[...new Set(Object.keys(answers).map(key=>key.split(":")[0]))];
-      groups=keys.map(key=>({key,title:paperLabelFromKey(key),questions:Array.isArray(bank[key])?bank[key]:[]}))
+  if (!item || typeof item !== "object") return null;
+  const answers = item.answers && typeof item.answers === "object" ? item.answers : {};
+  let items = Array.isArray(item.items) ? item.items.slice() : [];
+  if (!items.length){
+    let groups = Array.isArray(item.questionSnapshots) ? item.questionSnapshots : [];
+    if (!groups.length){
+      const labels = Array.isArray(item.papers) ? item.papers : [item.paperTitle || item.paper].filter(Boolean);
+      let keys = labels.map(attemptSectionKey).filter(Boolean);
+      if (!keys.length) keys = [...new Set(Object.keys(answers).map(k => k.split(":")[0]))];
+      groups = keys.map(key => ({key, title: paperLabelFromKey(key), questions: Array.isArray(bank[key]) ? bank[key] : []}));
     }
-    items=groups.flatMap(group=>(Array.isArray(group.questions)?group.questions:[]).map((question,index)=>({
-      q:question.q||"",
-      options:Array.isArray(question.options)?question.options:[],
-      userAns:answers[group.key+":"+index]??null,
-      correctAns:Number.isInteger(question.answer)?question.answer:null
-    })))
+    items = groups.flatMap(g => (Array.isArray(g.questions) ? g.questions : []).map((q, i) => ({
+      q: q.q || "", options: Array.isArray(q.options) ? q.options : [],
+      userAns: answers[g.key + ":" + i] ?? null,
+      correctAns: Number.isInteger(q.answer) ? q.answer : null
+    })));
   }
-  const dateLabel=item.dateLabel||(item.completedAt?new Date(item.completedAt).toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");
-  return{
-    ...item,
-    id:item.id??null,
-    dateLabel,
-    paper:item.paper||((Array.isArray(item.papers)&&item.papers[0])||"cdp"),
-    paperTitle:item.paperTitle||((Array.isArray(item.papers)&&item.papers.join(" · "))||"अभ्यास टेस्ट"),
-    score:Number(item.score??item.correctCount??0),
-    total:Number(item.total??item.questionCount??items.length),
+  const dateLabel = item.dateLabel || (item.completedAt ? new Date(item.completedAt).toLocaleString("hi-IN") : "तारीख उपलब्ध नहीं");
+  return {
+    ...item, id: item.id ?? null, dateLabel,
+    paper: item.paper || ((Array.isArray(item.papers) && item.papers[0]) || "cdp"),
+    paperTitle: item.paperTitle || ((Array.isArray(item.papers) && item.papers.join(" · ")) || "अभ्यास टेस्ट"),
+    score: Number(item.score ?? item.correctCount ?? 0),
+    total: Number(item.total ?? item.questionCount ?? items.length),
     items
-  }
+  };
 }
 function attemptFingerprint(item){
-  return item.id!=null?"id:"+item.id:[item.completedAt||item.dateLabel||"",item.roll||"",item.paperTitle||"",item.score??"",item.total??"",JSON.stringify(item.items||[])].join("|")
+  return item.id != null ? "id:" + item.id : [item.completedAt || item.dateLabel || "", item.roll || "", item.paperTitle || "", item.score ?? "", item.total ?? "", JSON.stringify(item.items || [])].join("|");
 }
 function getAttempts(){
-  const legacy=parseAttemptList("tetTestHistory"),current=parseAttemptList(HISTORY_KEY),all=new Map();
-  [...legacy,...current].forEach(raw=>{
-    const item=normalizeAttempt(raw);
-    if(!item)return;
-    const key=attemptFingerprint(item),previous=all.get(key);
-    all.set(key,previous?{...previous,...item,items:item.items.length?item.items:previous.items}:item)
+  const legacy = parseAttemptList("tetTestHistory"), current = parseAttemptList(HISTORY_KEY), all = new Map();
+  [...legacy, ...current].forEach(raw => {
+    const item = normalizeAttempt(raw);
+    if (!item) return;
+    const key = attemptFingerprint(item), prev = all.get(key);
+    all.set(key, prev ? {...prev, ...item, items: item.items.length ? item.items : prev.items} : item);
   });
-  const list=[...all.values()].sort((a,b)=>(Date.parse(b.completedAt||b.dateLabel||"")||0)-(Date.parse(a.completedAt||a.dateLabel||"")||0));
-  try{const s=JSON.stringify(list);if(localStorage.getItem(HISTORY_KEY)!==s)localStorage.setItem(HISTORY_KEY,s)}catch{}
-  return list
+  const list = [...all.values()].sort((a,b) => (Date.parse(b.completedAt || b.dateLabel || "") || 0) - (Date.parse(a.completedAt || a.dateLabel || "") || 0));
+  writeStorage(HISTORY_KEY, JSON.stringify(list));
+  return list;
 }
 function saveAttempt(att){
-  const list=getAttempts();
+  const list = getAttempts();
   list.unshift(normalizeAttempt(att));
-  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list))}catch{}
+  writeStorage(HISTORY_KEY, JSON.stringify(list));
 }
-
 function buildReviewRows(items){
-  return items.map((it,i)=>{
-    const isUnanswered=it.userAns==null;
-    const isCorrect=!isUnanswered&&it.userAns===it.correctAns;
-    const cls=isUnanswered?"pending-row":(isCorrect?"right-row":"wrong-row");
-    const status=isUnanswered?"छोड़ा गया":(isCorrect?"सही":"गलत");
-    const u=isUnanswered?"छोड़ा गया":`${L[it.userAns]}) ${esc(it.options[it.userAns]??"-")}`;
-    const c=it.correctAns==null?"-":`${L[it.correctAns]}) ${esc(it.options[it.correctAns]??"-")}`;
+  return items.map((it,i) => {
+    const isUnanswered = it.userAns == null;
+    const isCorrect = !isUnanswered && it.userAns === it.correctAns;
+    const cls = isUnanswered ? "pending-row" : (isCorrect ? "right-row" : "wrong-row");
+    const status = isUnanswered ? "छोड़ा गया" : (isCorrect ? "सही" : "गलत");
+    const u = isUnanswered ? "छोड़ा गया" : `${L[it.userAns]}) ${esc(it.options[it.userAns] ?? "-")}`;
+    const c = it.correctAns == null ? "-" : `${L[it.correctAns]}) ${esc(it.options[it.correctAns] ?? "-")}`;
     return `<tr class="${cls}"><td>${i+1}</td><td>${esc(it.q)}</td><td><b>${status}</b></td><td>${u}</td><td>${c}</td></tr>`;
   }).join("");
 }
-
 function renderAttemptHistory(){
-  const card=$("#attemptHistoryCard"), listEl=$("#attemptHistoryList"), list=getAttempts();
-  if(!list.length){card.classList.add("hidden");listEl.innerHTML="";return;}
+  const card = $("#attemptHistoryCard"), listEl = $("#attemptHistoryList"), list = getAttempts();
+  if (!list.length){ card.classList.add("hidden"); listEl.innerHTML = ""; return; }
   card.classList.remove("hidden");
-  listEl.innerHTML=list.map((a,i)=>`<div class="attempt-history-item"><div><strong>${esc(a.paperTitle)}</strong><small>${esc(a.dateLabel)} · स्तर: ${esc(a.level||"-")}</small></div><div class="attempt-history-score">${a.score} / ${a.total}</div><button type="button" data-idx="${i}">देखें</button></div>`).join("");
-  listEl.querySelectorAll("button[data-idx]").forEach(b=>b.onclick=()=>openHistoryModal(Number(b.dataset.idx)));
+  listEl.innerHTML = list.map((a,i) => `<div class="attempt-history-item"><div><strong>${esc(a.paperTitle)}</strong><small>${esc(a.dateLabel)} · स्तर: ${esc(a.level || "-")}</small></div><div class="attempt-history-score">${a.score} / ${a.total}</div><button type="button" data-idx="${i}">देखें</button></div>`).join("");
+  listEl.querySelectorAll("button[data-idx]").forEach(b => b.onclick = () => openHistoryModal(Number(b.dataset.idx)));
 }
-
 function openHistoryModal(idx){
-  const a=getAttempts()[idx]; if(!a)return;
-  $("#modal").innerHTML=`<div class="card" style="position:fixed;inset:20px;z-index:9999;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3>${esc(a.paperTitle)} (${a.score}/${a.total})</h3><button type="button" id="closeHist">बंद करें</button></div><div class="table-wrap"><table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${buildReviewRows(a.items||[])}</tbody></table></div></div>`;
-  $("#closeHist").onclick=()=>$("#modal").innerHTML="";
+  const a = getAttempts()[idx]; if (!a) return;
+  $("#modal").innerHTML = `<div class="card" style="position:fixed;inset:20px;z-index:9999;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3>${esc(a.paperTitle)} (${a.score}/${a.total})</h3><button type="button" id="closeHist">बंद करें</button></div><div class="table-wrap"><table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${buildReviewRows(a.items || [])}</tbody></table></div></div>`;
+  $("#closeHist").onclick = () => { $("#modal").innerHTML = ""; };
 }
-
 function renderRealTestSeries(){
-  $("#realTestSeriesGrid").innerHTML = REAL_TEST_SERIES.map(ts=>{
+  $("#realTestSeriesGrid").innerHTML = REAL_TEST_SERIES.map(ts => {
     const qs = Array.isArray(bank[ts.key]) ? bank[ts.key] : [];
-    return `<article class="ts-card"><div><span class="badge">${qs.length} प्रश्न</span><h3 style="margin:8px 0 4px">${esc(ts.title)}</h3><p class="muted" style="margin:0;font-size:13px">${esc(ts.subtitle)}</p></div><button type="button" class="primary" data-ts="${esc(ts.key)}">${qs.length?"टेस्ट शुरू करें →":"अभी प्रश्न खाली हैं"}</button></article>`;
+    return `<article class="ts-card"><div><span class="badge">${qs.length} प्रश्न</span><h3 style="margin:8px 0 4px">${esc(ts.title)}</h3><p class="muted" style="margin:0;font-size:13px">${esc(ts.subtitle)}</p></div><button type="button" class="primary" data-ts="${esc(ts.key)}">${qs.length ? "टेस्ट शुरू करें →" : "अभी प्रश्न खाली हैं"}</button></article>`;
   }).join("");
-  $("#realTestSeriesGrid").querySelectorAll("button[data-ts]").forEach(btn=>{
-    btn.onclick=()=>{
-      const key = btn.dataset.ts;
-      const qs = Array.isArray(bank[key]) ? bank[key] : [];
-      if(!qs.length){ alert("इस Real Test Series में अभी प्रश्न नहीं जुड़े हैं।"); return; }
+  $("#realTestSeriesGrid").querySelectorAll("button[data-ts]").forEach(btn => {
+    btn.onclick = () => {
+      const key = btn.dataset.ts, qs = Array.isArray(bank[key]) ? bank[key] : [];
+      if (!qs.length){ alert("इस Real Test Series में अभी प्रश्न नहीं जुड़े हैं।"); return; }
       startExam(key, paperLabelFromKey(key));
     };
   });
 }
-
-function startExam(paperKey, paperTitle){
-  const qs = Array.isArray(bank[paperKey]) ? bank[paperKey] : [];
-  if(!qs.length){ alert("इस सेट में प्रश्न उपलब्ध नहीं हैं।"); return; }
-  clearInterval(timerId);
-  st = {
-    paper: paperKey,
-    paperTitle,
-    level: selectedLevelLabel || "प्राथमिक (1–5)",
-    roll: ($("#roll").value||"").trim() || "DEMO-01",
-    name: ($("#name").value||"").trim() || "अभ्यार्थी",
-    dob: $("#dob").value || "",
-    idx: 0,
-    ans: Array(qs.length).fill(null),
-    rev: Array(qs.length).fill(false),
-    secLeft: qs.length * 60,
-    startedAt: Date.now()
-  };
-  $("#home").classList.add("hidden");
-  $("#testSeriesPage").classList.add("hidden");
-  $("#result").classList.add("hidden");
-  $("#exam").classList.remove("hidden");
-  renderExam();
-  timerId = setInterval(()=>{
-    st.secLeft--;
-    if(st.secLeft <= 0){ finishExam(true); return; }
-    const t = $("#timerVal");
-    if(t) t.textContent = fmtSec(st.secLeft);
-  }, 1000);
-}
-
 function fmtSec(s){
   const m = Math.floor(s/60), r = s%60;
   return `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`;
 }
-
+function startExam(paperKey, paperTitle){
+  const qs = Array.isArray(bank[paperKey]) ? bank[paperKey] : [];
+  if (!qs.length){ alert("इस सेट में प्रश्न उपलब्ध नहीं हैं।"); return; }
+  clearInterval(timerId);
+  st = {
+    paper: paperKey, paperTitle, level: selectedLevelLabel || "प्राथमिक (1–5)",
+    roll: ($("#roll").value || "").trim() || "DEMO-01",
+    name: ($("#name").value || "").trim() || "अभ्यार्थी",
+    dob: $("#dob").value || "", idx: 0,
+    ans: Array(qs.length).fill(null), rev: Array(qs.length).fill(false),
+    secLeft: qs.length * 60
+  };
+  $("#home").classList.add("hidden"); $("#testSeriesPage").classList.add("hidden"); $("#result").classList.add("hidden"); $("#exam").classList.remove("hidden");
+  renderExam();
+  timerId = setInterval(() => {
+    st.secLeft--;
+    if (st.secLeft <= 0){ finishExam(true); return; }
+    const t = $("#timerVal"); if (t) t.textContent = fmtSec(st.secLeft);
+  }, 1000);
+}
 function renderExam(){
-  const qs = bank[st.paper] || [];
-  const q = qs[st.idx];
-  const answered = st.ans.filter(x=>x!==null).length;
+  const qs = bank[st.paper] || [], q = qs[st.idx], answered = st.ans.filter(x => x !== null).length;
   $("#exam").innerHTML = `
     <div class="examhead">
       <div class="headtitle"><b>${esc(st.paperTitle)}</b><small>${esc(st.level)} · ${esc(st.name)} (${esc(st.roll)})</small></div>
@@ -608,21 +591,21 @@ function renderExam(){
       <div class="examstrip"><span>उत्तर दिए गए: <b>${answered} / ${qs.length}</b></span><span>प्रश्न <b>${st.idx+1}</b> / ${qs.length}</span></div>
       <div class="examgrid">
         <div class="examcard">
-          <div class="bar"><b>प्रश्न ${st.idx+1}</b><button type="button" class="review-action" id="markRev">${st.rev[st.idx]?"रिव्यू हटाएँ":"रिव्यू के लिए चिह्नित"}</button></div>
+          <div class="bar"><b>प्रश्न ${st.idx+1}</b><button type="button" class="review-action" id="markRev">${st.rev[st.idx] ? "रिव्यू हटाएँ" : "रिव्यू के लिए चिह्नित"}</button></div>
           <div class="q">
             <div class="qtext">${esc(q.q)}</div>
-            ${q.options.map((op,i)=>`<div class="opt ${st.ans[st.idx]===i?"sel":""}" data-opt="${i}"><b>${L[i]}.</b><span>${esc(op)}</span></div>`).join("")}
+            ${q.options.map((op,i) => `<div class="opt ${st.ans[st.idx]===i ? "sel" : ""}" data-opt="${i}"><b>${L[i]}.</b><span>${esc(op)}</span></div>`).join("")}
           </div>
           <div class="foot">
-            <button type="button" id="prev" ${st.idx===0?"disabled":""}>← पिछला</button>
+            <button type="button" id="prev" ${st.idx===0 ? "disabled" : ""}>← पिछला</button>
             <button type="button" id="clearAns">उत्तर हटाएँ</button>
-            <button type="button" id="next">${st.idx===qs.length-1?"अंतिम प्रश्न":"अगला →"}</button>
+            <button type="button" id="next">${st.idx===qs.length-1 ? "अंतिम प्रश्न" : "अगला →"}</button>
           </div>
         </div>
         <aside class="examcard">
           <div class="sidehead">प्रश्न पट्टिका</div>
           <div class="palette">
-            ${qs.map((_,i)=>{
+            ${qs.map((_,i) => {
               const cls = ["pbtn", st.ans[i]!==null?"answered":"", st.rev[i]?"review":"", i===st.idx?"current":""].filter(Boolean).join(" ");
               return `<button type="button" class="${cls}" data-jump="${i}">${i+1}</button>`;
             }).join("")}
@@ -631,86 +614,57 @@ function renderExam(){
         </aside>
       </div>
     </div>`;
-  $("#exam").querySelectorAll("[data-opt]").forEach(el=>el.onclick=()=>{ st.ans[st.idx]=Number(el.dataset.opt); renderExam(); });
-  $("#markRev").onclick=()=>{ st.rev[st.idx]=!st.rev[st.idx]; renderExam(); };
-  $("#clearAns").onclick=()=>{ st.ans[st.idx]=null; renderExam(); };
-  $("#prev").onclick=()=>{ if(st.idx>0){ st.idx--; renderExam(); } };
-  $("#next").onclick=()=>{ if(st.idx<qs.length-1){ st.idx++; renderExam(); } };
-  $("#exam").querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ st.idx=Number(b.dataset.jump); renderExam(); });
-  $("#submitExam").onclick=()=>finishExam(false);
+  $("#exam").querySelectorAll("[data-opt]").forEach(el => el.onclick = () => { st.ans[st.idx] = Number(el.dataset.opt); renderExam(); });
+  $("#markRev").onclick = () => { st.rev[st.idx] = !st.rev[st.idx]; renderExam(); };
+  $("#clearAns").onclick = () => { st.ans[st.idx] = null; renderExam(); };
+  $("#prev").onclick = () => { if (st.idx > 0){ st.idx--; renderExam(); } };
+  $("#next").onclick = () => { if (st.idx < qs.length-1){ st.idx++; renderExam(); } };
+  $("#exam").querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { st.idx = Number(b.dataset.jump); renderExam(); });
+  $("#submitExam").onclick = () => finishExam(false);
 }
-
 function finishExam(auto){
-  if(!auto && !confirm("क्या आप परीक्षा सबमिट करना चाहते हैं?")) return;
+  if (!auto && !confirm("क्या आप परीक्षा सबमिट करना चाहते हैं?")) return;
   clearInterval(timerId);
   const qs = bank[st.paper] || [];
-  let correct=0, wrong=0, skipped=0;
-  const items = qs.map((q,i)=>{
-    const u = st.ans[i];
-    const c = Number.isInteger(q.answer)?q.answer:null;
-    if(u===null) skipped++;
-    else if(u===c) correct++;
-    else wrong++;
-    return {q:q.q, options:q.options, userAns:u, correctAns:c};
+  let correct = 0, wrong = 0, skipped = 0;
+  const items = qs.map((q,i) => {
+    const u = st.ans[i], c = Number.isInteger(q.answer) ? q.answer : null;
+    if (u === null) skipped++; else if (u === c) correct++; else wrong++;
+    return {q: q.q, options: q.options, userAns: u, correctAns: c};
   });
-  const attempt = {
-    id: Date.now(),
-    completedAt: new Date().toISOString(),
-    paper: st.paper,
-    paperTitle: st.paperTitle,
-    level: st.level,
-    roll: st.roll,
-    name: st.name,
-    score: correct,
-    total: qs.length,
-    items
-  };
-  saveAttempt(attempt);
-  $("#exam").classList.add("hidden");
-  $("#result").classList.remove("hidden");
+  saveAttempt({ id: Date.now(), completedAt: new Date().toISOString(), paper: st.paper, paperTitle: st.paperTitle, level: st.level, roll: st.roll, name: st.name, score: correct, total: qs.length, items });
+  $("#exam").classList.add("hidden"); $("#result").classList.remove("hidden");
   $("#result").innerHTML = `
     <div class="wrap">
       <section class="card">
-        <small style="color:#255bd4;font-weight:bold">${auto?"समय समाप्त · स्वचालित परिणाम":"परीक्षा परिणाम"}</small>
+        <small style="color:#255bd4;font-weight:bold">${auto ? "समय समाप्त · स्वचालित परिणाम" : "परीक्षा परिणाम"}</small>
         <h1>${esc(st.paperTitle)}</h1>
         <div class="score">${correct} / ${qs.length}</div>
-        <div class="stats">
-          <div><b>${correct}</b>सही</div>
-          <div><b>${wrong}</b>गलत</div>
-          <div><b>${skipped}</b>छोड़े गए</div>
-        </div>
+        <div class="stats"><div><b>${correct}</b>सही</div><div><b>${wrong}</b>गलत</div><div><b>${skipped}</b>छोड़े गए</div></div>
         <div class="table-wrap"><table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${buildReviewRows(items)}</tbody></table></div>
         <p style="margin-top:18px"><button type="button" class="primary" id="backHomeFromRes">होम पर वापस जाएँ</button></p>
       </section>
     </div>`;
-  $("#backHomeFromRes").onclick=()=>{
-    $("#result").classList.add("hidden");
-    $("#home").classList.remove("hidden");
-    renderAttemptHistory();
-  };
+  $("#backHomeFromRes").onclick = () => { $("#result").classList.add("hidden"); $("#home").classList.remove("hidden"); renderAttemptHistory(); };
 }
-
 function selectLevel(lvl, label){
-  selectedLevel = lvl;
-  selectedLevelLabel = label;
+  selectedLevel = lvl; selectedLevelLabel = label;
   $("#levelDisplay").textContent = label;
-  $("#levelStep").classList.add("hidden");
-  $("#home").classList.remove("hidden");
+  $("#levelStep").classList.add("hidden"); $("#home").classList.remove("hidden");
   renderAttemptHistory();
 }
-
-$("#choosePrimary").onclick=()=>selectLevel("primary","प्राथमिक (1–5)");
-$("#chooseMiddle").onclick=()=>selectLevel("middle","मिडिल स्कूल (6–8)");
-$("#changeLevel").onclick=()=>{$("#home").classList.add("hidden");$("#levelStep").classList.remove("hidden");};
-$("#openRealTestSeries").onclick=()=>{renderRealTestSeries();$("#home").classList.add("hidden");$("#testSeriesPage").classList.remove("hidden");};
-$("#backFromTestSeries").onclick()=>{$("#testSeriesPage").classList.add("hidden");$("#home").classList.remove("hidden");};
-$("#start").onclick=()=>{
-  const paper = document.querySelector('input[name="paper"]:checked')?.value || "cdp";
-  const label = document.querySelector('input[name="paper"]:checked')?.parentElement?.textContent?.trim() || paperLabelFromKey(paper);
+$("#choosePrimary").onclick = () => selectLevel("primary", "प्राथमिक (1–5)");
+$("#chooseMiddle").onclick = () => selectLevel("middle", "मिडिल स्कूल (6–8)");
+$("#changeLevel").onclick = () => { $("#home").classList.add("hidden"); $("#levelStep").classList.remove("hidden"); };
+$("#openRealTestSeries").onclick = () => { renderRealTestSeries(); $("#home").classList.add("hidden"); $("#testSeriesPage").classList.remove("hidden"); };
+$("#backFromTestSeries").onclick = () => { $("#testSeriesPage").classList.add("hidden"); $("#home").classList.remove("hidden"); };
+$("#start").onclick = () => {
+  const checked = document.querySelector('input[name="paper"]:checked');
+  const paper = checked?.value || "cdp";
+  const label = checked?.parentElement?.textContent?.trim() || paperLabelFromKey(paper);
   startExam(paper, label);
 };
 
-// Countdown (Target: 30 days from now if no fixed date)
 const targetDate = Date.now() + 30 * 24 * 3600 * 1000;
 function tickCountdown(){
   const diff = Math.max(0, targetDate - Date.now());
@@ -722,23 +676,17 @@ function tickCountdown(){
 tickCountdown();
 setInterval(tickCountdown, 1000);
 
-// PWA install
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  $("#installApp").hidden = false;
-});
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $("#installApp").hidden = false; });
 $("#installApp").onclick = async () => {
-  if(!deferredPrompt) return;
+  if (!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;
   deferredPrompt = null;
   $("#installApp").hidden = true;
 };
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if ("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
-setTimeout(()=>$("#appSplash")?.classList.add("app-splash--done"), 900);
 </script>
 </body>
 </html>
