@@ -226,12 +226,18 @@ function writeStorage(key, val){
   try { window.localStorage.setItem(key, val); } catch { memStore[key] = val; }
 }
 
-const BANK_VERSION = "tetBank_v2_30q";
+const BANK_VERSION = "tetBank_v3_30q";
 const HISTORY_KEY = "tetAttempts_v1";
 const L = ["A","B","C","D"];
 let bank = {}, st = null, timerId = null, selectedLevel = "", selectedLevelLabel = "", deferredPrompt = null;
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[m]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[m]));
 
 const seedCDP = [
   {q:"1. एक बच्चा पहले वस्तुओं को पकड़ना सीखता है, फिर उन्हें उठाकर एक स्थान से दूसरे स्थान पर ले जाने लगता है। यह उदाहरण बाल विकास के किस सिद्धांत को सबसे अच्छी तरह दर्शाता है?",options:["विकास की दिशा सामान्य से विशिष्ट की ओर होती है।","विकास की दिशा विशिष्ट से सामान्य की ओर होती है।","विकास केवल वातावरण पर निर्भर करता है।","विकास सभी बच्चों में एक समान गति से होता है।"],answer:0},
@@ -393,6 +399,7 @@ const seed5 = [
   {q:"छिपी हुई वस्तुएँ ढूँढ निकालना इस बात का संकेत है कि शिशु निम्नलिखित में से किस संज्ञानात्मक कार्य में दक्षता प्राप्त करने लगा है ?",options:["साभिप्राय व्यवहार","वस्तु स्थायित्व","समस्या-समाधान","प्रयोग करना"],answer:1},
   {q:"\"बालकों की विभिन्नताओं के चाहे जो भी कारण हों, वास्तविकता यह है कि विद्यालय को विभिन्न पाठ्यक्रमों के द्वारा उनका सामना करना चाहिए।\" यह परिभाषा है :",options:["स्किन्नर","मोर्स एवं बिंगो","क्रो एवं क्रो","गैरीसन एवं अन्य"],answer:1},
   {q:"सीखने का अर्थ :",options:["आदतों का अर्जन है","ज्ञान का अर्जन है","अभिवृत्तियों का अर्जन है","उपरोक्त सभी"],answer:3},
+  {q:"धाराप्रवाहिता, विस्तार, मौलिकता एवं लचीलापन इत्यादि घटक संबंधित हैं :",options:["प्रतिभा","प्रतिभा (गुण)","अपसारी चिंतन","त्वरण"],answer:2},
   {q:"निम्नांकित में से मूल्यांकन को प्रदर्शित करता है :",options:["राम ने 200 में से 45 अंक प्राप्त किए","मोहन ने अंग्रेजी में 38 प्रतिशत अंक प्राप्त किए","श्याम ने अंतिम परीक्षा में प्रथम श्रेणी प्राप्त की","उपरोक्त सभी"],answer:3}
 ];
 
@@ -518,7 +525,18 @@ function getAttempts(){
 function saveAttempt(att){
   const list = getAttempts();
   list.unshift(normalizeAttempt(att));
-  writeStorage(HISTORY_KEY, JSON.stringify(list));
+  // पुराने प्रयासों को जरूरत पड़ने पर हटाकर स्टोरेज की सीमा के भीतर रखें।
+  while (list.length) {
+    try {
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      memStore[HISTORY_KEY] = JSON.stringify(list);
+      return true;
+    } catch (err) {
+      list.pop();
+    }
+  }
+  memStore[HISTORY_KEY] = JSON.stringify([normalizeAttempt(att)]);
+  return false;
 }
 function buildReviewRows(items){
   return items.map((it,i) => {
@@ -623,24 +641,31 @@ function renderExam(){
   $("#submitExam").onclick = () => finishExam(false);
 }
 function finishExam(auto){
-  if (!auto && !confirm("क्या आप परीक्षा सबमिट करना चाहते हैं?")) return;
+  if (!st) { alert("कोई परीक्षा चालू नहीं है।"); return; }
+  if (st.submitted) return;
+  st.submitted = true;
   clearInterval(timerId);
   const qs = bank[st.paper] || [];
   let correct = 0, wrong = 0, skipped = 0;
   const items = qs.map((q,i) => {
-    const u = st.ans[i], c = Number.isInteger(q.answer) ? q.answer : null;
-    if (u === null) skipped++; else if (u === c) correct++; else wrong++;
+    const u = st.ans[i], c = Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 ? q.answer : null;
+    if (u === null) skipped++; else if (c !== null && u === c) correct++; else wrong++;
     return {q: q.q, options: q.options, userAns: u, correctAns: c};
   });
-  saveAttempt({ id: Date.now(), completedAt: new Date().toISOString(), paper: st.paper, paperTitle: st.paperTitle, level: st.level, roll: st.roll, name: st.name, score: correct, total: qs.length, items });
+  const attempt = { id: Date.now(), completedAt: new Date().toISOString(), paper: st.paper, paperTitle: st.paperTitle, level: st.level, roll: st.roll, name: st.name, score: correct, total: qs.length, items };
+  let saved = false;
+  try { saved = saveAttempt(attempt); } catch (err) { console.error("Attempt save failed", err); }
+  const title = st.paperTitle;
+  st = null;
   $("#exam").classList.add("hidden"); $("#result").classList.remove("hidden");
   $("#result").innerHTML = `
     <div class="wrap">
       <section class="card">
         <small style="color:#255bd4;font-weight:bold">${auto ? "समय समाप्त · स्वचालित परिणाम" : "परीक्षा परिणाम"}</small>
-        <h1>${esc(st.paperTitle)}</h1>
+        <h1>${esc(title)}</h1>
         <div class="score">${correct} / ${qs.length}</div>
         <div class="stats"><div><b>${correct}</b>सही</div><div><b>${wrong}</b>गलत</div><div><b>${skipped}</b>छोड़े गए</div></div>
+        <p class="muted">${saved ? "आपका टेस्ट पुराने टेस्ट की सूची में सेव हो गया है।" : "परिणाम दिख रहा है, लेकिन ब्राउज़र स्टोरेज उपलब्ध न होने से पुराना टेस्ट सेव नहीं हो पाया।"}</p>
         <div class="table-wrap"><table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${buildReviewRows(items)}</tbody></table></div>
         <p style="margin-top:18px"><button type="button" class="primary" id="backHomeFromRes">होम पर वापस जाएँ</button></p>
       </section>
@@ -665,7 +690,8 @@ $("#start").onclick = () => {
   startExam(paper, label);
 };
 
-const targetDate = Date.now() + 30 * 24 * 3600 * 1000;
+// परीक्षा की तारीख: 29 दिसंबर 2026 (स्थानीय समय)
+const targetDate = new Date(2026, 11, 29, 0, 0, 0).getTime();
 function tickCountdown(){
   const diff = Math.max(0, targetDate - Date.now());
   $("#cdDays").textContent = Math.floor(diff / 86400000);
