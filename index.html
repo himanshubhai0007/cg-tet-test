@@ -44,7 +44,6 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .timerbox{display:flex;gap:10px;align-items:center;background:#fff;color:#8f3434;padding:9px 14px;border-radius:7px;font-weight:750}
 .timerbox b{font-size:19px;font-variant-numeric:tabular-nums}
 .examwrap{max-width:1500px;margin:16px auto;padding:0 22px}
-.examstrip{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid #dce3ed;border-radius:8px;padding:12px 16px;margin-bottom:14px}
 .examgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
 .examcard{background:#fff;border:1px solid #dce3ed;border-radius:9px;overflow:hidden}
 .bar{background:#f7f9fc;padding:14px 18px;border-bottom:1px solid #e0e6ef;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -207,7 +206,6 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 
 <script>
 const HISTORY_KEY = "tetAttempts_v1";
-const BANK_VERSION = "v6";
 const L = ["A","B","C","D"];
 let bank = {}, st = null, timerId = null, selectedLevel = "", selectedLevelLabel = "";
 const $ = s => document.querySelector(s);
@@ -267,17 +265,18 @@ const REAL_TEST_SERIES = [
   {key:"rts4", title:"CDP Real Test Series 4", subtitle:"अभ्यास सेट (बाद में प्रश्न जोड़ें)", questions:[]}
 ];
 
-try { bank = JSON.parse(localStorage.tetBank || "{}"); } catch {}
-if (localStorage.tetBankVer !== BANK_VERSION) bank = {};
-if (!Array.isArray(bank.cdp) || !bank.cdp.length) bank.cdp = seedCDP;
-if (!Array.isArray(bank.cdp2026) || !bank.cdp2026.length) bank.cdp2026 = seed2026;
-if (!Array.isArray(bank.cdp3) || !bank.cdp3.length) bank.cdp3 = seed3;
-if (!Array.isArray(bank.cdp4) || !bank.cdp4.length) bank.cdp4 = seed4;
-if (!Array.isArray(bank.cdp5) || !bank.cdp5.length) bank.cdp5 = seed5;
-if (!Array.isArray(bank.cdp6) || !bank.cdp6.length) bank.cdp6 = seed6;
+try { bank = JSON.parse(localStorage.getItem("tetBank") || "{}"); } catch {}
+function ensureSet(key, fallbackQuestions){
+  if (!Array.isArray(bank[key]) || bank[key].length === 0) bank[key] = fallbackQuestions;
+}
+ensureSet("cdp", seedCDP);
+ensureSet("cdp2026", seed2026);
+ensureSet("cdp3", seed3);
+ensureSet("cdp4", seed4);
+ensureSet("cdp5", seed5);
+ensureSet("cdp6", seed6);
 REAL_TEST_SERIES.forEach(ts => { if (!Array.isArray(bank[ts.key])) bank[ts.key] = [...ts.questions]; });
-localStorage.setItem("tetBank", JSON.stringify(bank));
-localStorage.setItem("tetBankVer", BANK_VERSION);
+try { localStorage.setItem("tetBank", JSON.stringify(bank)); } catch {}
 
 function parseAttemptList(key){try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data:[]}catch{return[]}}
 function attemptSectionKey(label){
