@@ -31,7 +31,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .hidden{display:none!important}
 .err{color:#c94545;font-size:13px}
 .score{font-size:48px;color:#255bd4;font-weight:bold}
-.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .stats div{background:#f5f7fb;padding:12px;border-radius:7px;flex:1;min-width:110px}
 .stats b{display:block;font-size:19px}
 .countdown-grid{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
@@ -93,6 +93,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .right-row{background:#ecf8f1}
 .pending-row{background:#fff9e8;color:#715819}
 .wrong-row{background:#fff0ee;color:#9c2828}
+.table-wrap{overflow-x:auto;margin-top:16px}
 @media(max-width:850px){.grid,.examgrid,.level-cards{grid-template-columns:1fr}.palette{grid-template-columns:repeat(6,1fr)}.attempt-history-item{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
@@ -139,7 +140,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
   <section class="card">
     <small style="color:#255bd4;font-weight:bold">परीक्षार्थी का अभ्यास सत्र</small>
     <h1>विभागीय टीईटी कंप्यूटर आधारित अभ्यास परीक्षा</h1>
-    <span class="muted">बाल विकास अभ्यास सेट 1, बाल विकास अभ्यास 2 और बाल विकास अभ्यास 3 उपलब्ध हैं</span>
+    <span class="muted">बाल विकास अभ्यास सेट 1, बाल विकास अभ्यास 2, बाल विकास अभ्यास 3 और बाल विकास अभ्यास 4 उपलब्ध हैं</span>
   </section>
   <section class="card">
     <small style="color:#255bd4;font-weight:bold">परीक्षा तक शेष समय</small>
@@ -153,6 +154,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp" checked> बाल विकास अभ्यास सेट 1</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp2026"> बाल विकास अभ्यास 2</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp3"> बाल विकास अभ्यास 3</label>
+    <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="cdp4"> बाल विकास अभ्यास 4</label>
   </section>
   <section class="card">
     <h3>परीक्षार्थी विवरण</h3>
@@ -220,21 +222,66 @@ const seed3 = [
   {q:"शिक्षण के समझ स्तर में शामिल हैं\n(I) स्मृति\n(II) योग्यता\n(III) अंतर्दृष्टी\n(IV) रचनात्मकता",options:["(I) & (II)","(II) & (III)","(I) & (III)","(II) & (IV)"],answer:2},
   {q:"विद्यालय आधारित सतत् एवं व्यापक मूल्यांकन विद्यार्थियों के लिये उपयोगी है-",options:["तनाव को कम करें","मूल्यांकन नियमित करें","अपने कार्य का मूल्यांकन स्वयं करें","उपरोक्त में से सभी"],answer:3}
 ];
+const seed4 = [
+  {q:"वैयक्तिक विभिन्नताओं को समझने का प्रयत्न सबसे पहले किसके द्वारा किया गया?",options:["गाल्टन","जेम्स ड्रेवर","स्कीनर","टॉयलर"],answer:0},
+  {q:"किसी बच्चे के समाजीकरण की प्रक्रिया में सामाजिक मूल्य और सामाजिक प्रतिमानों की संभावना किस पर निर्भर करती है?",options:["बच्चे के साथी समूह पर","शारीरिक वृद्धि पर","बच्चे के व्यवहार पर","बच्चे के संवेग पर"],answer:0},
+  {q:"सिगमण्ड फ्रायड के अनुसार पुत्री में पिता के प्रति निम्नलिखित में से कौन-सी मानसिक ग्रंथि पाई जाती है?",options:["ईडीपस","एलेक्ट्रा","दोनों","उपरोक्त में से कोई नहीं"],answer:1},
+  {q:"ऐसी भाषा को शिक्षा का माध्यम बनाना चाहिये-",options:["जिस पर जनसाधारण का आधिपत्य हो","जो समृद्ध हो","जो नौकरी के लिये उपयोगी हो","जिससे अच्छा वातावरण बन सके"],answer:0},
+  {q:"विशिष्ट आवश्यकता वाले बच्चों के अध्ययन हेतू कौन-सी व्यूह रचना उपयुक्त होगी?",options:["ज्यादा से ज्यादा बच्चों को कक्षा में चर्चा हेतू सम्मिलित करना","अध्यापक द्वारा निर्देशन","सहपाठियों द्वारा अनुशिक्षण तथा सहकारी अधिगम","अध्यापक के लिये योग्यता आधारित समूहीकरण"],answer:2},
+  {q:"बालकों के बौद्धिक विकास की चार विशिष्ट अवस्थाओं को किसने बतलाया है?",options:["स्कीनर","पियाजे","कोहलबर्ग","एरिकसन"],answer:1},
+  {q:"शिक्षा के स्तर को उच्च करने के लिये क्या किया जाना उचित है?",options:["अध्यापकों को उच्च वेतन देना","पाठ्यपुस्तकों का सतत् मूल्यांकन","पाठ्यक्रम में उचित संशोधन","छात्रों का सतत् मूल्यांकन"],answer:3},
+  {q:"\"शिशु के जन्म के कुछ समय बाद ही यह निश्चित किया जा सकता है कि भविष्य में उसका स्थान क्या है।\"- यह परिभाषा किसकी है?",options:["रॉस","एडलर","रूसो","वॉटसन"],answer:1},
+  {q:"कौन-सा कथन मानव विकास के संबंध में गलत है?",options:["शक्ति और गति","विकास पूर्वानुमेय होता है।","प्रशिक्षक और अधिगम","विकास सामान्य से विशिष्ट की ओर चलता है।"],answer:2},
+  {q:"सतत एवं व्यापक मूल्यांकन का उद्देश्य नहीं है?",options:["अध्यापन एवं अधिगम प्रक्रिया को शिक्षक केन्द्रित कार्यकलाप में बदलना","बोधात्मक, भावात्मक कौशलों के विकास में मदद करना","याद रखने पर बल देने के बदले सीखने की प्रक्रिया पर बल देना","छात्रों के सीखने की प्रक्रिया एवं परिवेश के बारे में उपयुक्त निर्णय लेना"],answer:0},
+  {q:"श्रवण बाधित बच्चों के लिये शिक्षा व्यवस्था के क्षेत्र में किसका नाम उल्लेखनीय है?",options:["एनी बेसेन्ट","विलियम जोन्स","हेलेन केलर","मारिया मॉन्टेसरी"],answer:2},
+  {q:"\"अधिगम अनुभव के कारण हमारे मौलिक व्यवहार में संशोधन है।\" अधिगम की यह परिभाषा निम्नलिखित में से किसने दी है?",options:["गेट्स तथा अन्य","काल्विन","चार्ल्स स्कीनर","आर. एस. वुडवर्थ"],answer:0},
+  {q:"बालकों में अधिकतम अधिगम प्रसार हेतु कौन-सा कारक आवश्यक है?",options:["कक्षा-कक्ष में कार्य की अधिकता","गृह-कार्य की अधिकता","लेखन कार्य की अधिकता","अध्ययन के प्रति वैयक्तिक रूचि"],answer:3},
+  {q:"\"क्रिया की सफलता से संतोष एवं असफलता से असंतोष होता है।\" यह थॉर्नडाइक के किस नियम को बतलाता है?",options:["अभ्यास का नियम","प्रभाव का नियम","तत्परता का नियम","उपर्युक्त सभी"],answer:1},
+  {q:"सीखने के \"अंतःदृष्टि सिद्धांत\" को किसने बढ़ावा दिया?",options:["पावलाव","गेस्टाल्ट सिद्धांतवादी","जीन पियाजे","वाइगोत्सकी"],answer:1},
+  {q:"किस तरह के प्रश्न सबसे अधिक उत्तम होते है?",options:["जो बच्चों का ध्यान आकृष्ट करने वाले हों","जो सटीक हो","पिछली परीक्षा में आ चुका हो","समस्याप्रधान और हल ढूंढने में सहायता करें"],answer:3},
+  {q:"अभिप्रेरणा के स्वरुप में निम्नलिखित में से कौन से लक्षण सम्मिलित हैं?",options:["शक्ति संचालन","परिवर्तनशीलता","निरंतरता","उपरोक्त सभी"],answer:3},
+  {q:"बुद्धि एवं व्यक्तित्व में वंशानुक्रम की-",options:["महत्वपूर्ण भूमिका है","नाममात्र की भूमिका है","अपूर्वानुमेय भूमिका है","आकर्षक भूमिका है"],answer:0},
+  {q:"बुद्धि एवं बुद्धि परीक्षण के महत्व का निम्नलिखित में से किस कथन से पता चलता है?",options:["बुद्धि परीक्षण की भूमिका व्यावसायिक मार्गदर्शन में अहम होती है।","बुद्धि परीक्षणों द्वारा छात्रों को उन्नति के मार्ग पर प्रशस्त किया जाता है।","अनुसंधान के विभिन्न घटकों के चयन हेतू बुद्धि एक आधार होता है।","उपरोक्त सभी"],answer:3},
+  {q:"जिन बच्चों के परिवार का वातावरण प्रजातांत्रिक होता है, वह अन्य बच्चों से अपेक्षाकृत ज्यादा होते है-",options:["शैक्षिक क्षेत्र में पिछड़े व्यक्तित्व वाले","बहिर्मूखी और अधिक क्रियाशील वाले","अन्तःमूखी व्यक्तित्व वाले","कमजोर और कम क्रियाशील व्यक्तित्व वाले"],answer:1},
+  {q:"किसी समस्या पर चर्चा करने का अवसर जब विद्यार्थियों को समूह में दिया जाता है, तब उनके सीखने का क्रम-",options:["स्थिर रहता है","बेहतर होता है","घटता है","समान रहता है"],answer:1},
+  {q:"समावेशी कक्षा की विशेषता नहीं है-",options:["वास्तविक तथा सतत आंकलन की व्यवस्था","शिक्षक द्वारा आत्मीय एवं मित्रवत व्यवहार का प्रयोग","अलग सहायक सामग्री का प्रयोग अलग अलग विषयों हेतू","समग्र विद्यार्थी एक ही ज्ञान क्षमता वाले"],answer:3},
+  {q:"उच्च प्राथमिक स्तर पर एक अच्छे शिक्षक में सबसे महत्त्वपूर्ण विशेषता है-",options:["पढ़ाने की उत्सुकता","धैर्य और दृढ़ता","विषयों के ज्ञान में दक्षता","शिक्षण-पद्धतियों के ज्ञान की दक्षता"],answer:1},
+  {q:"यदि आपकी कक्षा का कोई विद्यार्थी विद्यालय में होने वाले हर गतिविधि के विषय में जानने को उत्सुक रहता है, तो उसके विषय में आपके विचार होंगे-",options:["वह पिछड़ा विद्यार्थी है","उसका पढ़ाई में मन नहीं लगता","वह सृजनशील विद्यार्थी है","उस विद्यार्थी का मन खेल में रहता है"],answer:2},
+  {q:"वैयक्तिक तथा वातावरण से संबंधित कारकों का प्रभाव अधिगम पर किस अवस्था तक पड़ता है?",options:["पूर्व बाल्यावस्था","किशोरावस्था","बाल्यावस्था","सम्पूर्ण जीवन"],answer:3},
+  {q:"बालकों के वर्गीकरण और उनके प्रमुख लक्षणों के जोड़े बनाइये:\n(i) प्रतिभाशाली\n(ii) रचनात्मक\n(iii) पिछड़े हुये\n(iv) अधिगम अयोग्य\n(v) मानसिक रूप से मंद\nप्रमुख लक्षण:\na) निम्न बुद्धिवाले | b) समस्यावाचक | c) औसत से पीछे | d) आविष्कारक | e) उच्च बुद्धि वाले",options:["(i)-e, (ii)-d, (iii)-c, (iv)-b, (v)-a","(i)-e, (ii)-b, (iii)-c, (iv)-d, (v)-a","(i)-d, (ii)-c, (iii)-b, (iv)-a, (v)-e","(i)-d, (ii)-c, (iii)-b, (iv)-e, (v)-a"],answer:0},
+  {q:"मूल-प्रवृत्तियों की संख्या संवेग के संबंध में कितनी है?",options:["11","10","20","14"],answer:3},
+  {q:"छात्र को 'क्या' और 'कितना' पढ़ाया जाये, इस बात का निर्णय अध्यापक करता है। यह शिक्षा के किस सिद्धांत के अंतर्गत आयेगा?",options:["निश्चित उद्देश्य का सिद्धांत","रुचि का सिद्धांत","नियोजन का सिद्धांत","चयन का सिद्धांत"],answer:3},
+  {q:"सामान्यतः निबंधात्मक प्रश्नों का प्रयोग विद्यार्थियों के मूल्यांकन के लिये किया जाता है। इस प्रकार के प्रश्नों की खामियाँ होती हैं-",options:["विश्वसनीयता एवं वस्तुनिष्ठता की कमी","लेखन कौशल के जाँच के लिये सही नहीं होते","इस प्रकार के प्रश्नों द्वारा पूरी तरह मूल्यांकन संभव नहीं हो पाता","इन प्रश्नों से कल्पनाशीलता का विकास होता है।"],answer:0},
+  {q:"भाषा संबंधी योग्यता और बुद्धि-लब्धि में घनिष्ठ संबंध होता है, यह कथन है-",options:["लॉवेल तथा मारकेल","स्पाईकर तथा इरविन","फिशर तथा लाम्बा","टरमन"],answer:1}
+];
 
 try { bank = JSON.parse(localStorage.tetBank || "{}"); } catch {}
 if (!Array.isArray(bank.cdp) || !bank.cdp.length) bank.cdp = seedCDP;
 if (!Array.isArray(bank.cdp2026) || !bank.cdp2026.length) bank.cdp2026 = seed2026;
 if (!Array.isArray(bank.cdp3) || !bank.cdp3.length) bank.cdp3 = seed3;
+if (!Array.isArray(bank.cdp4) || !bank.cdp4.length) bank.cdp4 = seed4;
 localStorage.setItem("tetBank", JSON.stringify(bank));
 
 function parseAttemptList(key){try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data:[]}catch{return[]}}
-function attemptSectionKey(label){if(String(label).includes("अभ्यास 3")||String(label).toLowerCase().includes("cdp3"))return"cdp3";if(String(label).includes("2026")||String(label).includes("अभ्यास 2"))return"cdp2026";if(String(label).includes("अभ्यास सेट 1"))return"cdp";return bank[label]?label:null}
-function paperLabelFromKey(key){if(key==="cdp3")return"बाल विकास अभ्यास 3";if(key==="cdp2026")return"बाल विकास अभ्यास 2";return"बाल विकास अभ्यास सेट 1"}
+function attemptSectionKey(label){if(String(label).includes("अभ्यास 4")||String(label).toLowerCase().includes("cdp4"))return"cdp4";if(String(label).includes("अभ्यास 3")||String(label).toLowerCase().includes("cdp3"))return"cdp3";if(String(label).includes("2026")||String(label).includes("अभ्यास 2"))return"cdp2026";if(String(label).includes("अभ्यास सेट 1"))return"cdp";return bank[label]?label:null}
+function paperLabelFromKey(key){if(key==="cdp4")return"बाल विकास अभ्यास 4";if(key==="cdp3")return"बाल विकास अभ्यास 3";if(key==="cdp2026")return"बाल विकास अभ्यास 2";return"बाल विकास अभ्यास सेट 1"}
 function normalizeAttempt(item){if(!item||typeof item!=="object")return null;const answers=item.answers&&typeof item.answers==="object"?item.answers:{};let items=Array.isArray(item.items)?item.items.slice():[];if(!items.length){let groups=Array.isArray(item.questionSnapshots)?item.questionSnapshots:[];if(!groups.length){const labels=Array.isArray(item.papers)?item.papers:[item.paperTitle||item.paper].filter(Boolean);let keys=labels.map(attemptSectionKey).filter(Boolean);if(!keys.length)keys=[...new Set(Object.keys(answers).map(key=>key.split(":")[0]))];groups=keys.map(key=>({key,title:paperLabelFromKey(key),questions:Array.isArray(bank[key])?bank[key]:[]}))}items=groups.flatMap(group=>(Array.isArray(group.questions)?group.questions:[]).map((question,index)=>({q:question.q||"",options:Array.isArray(question.options)?question.options:[],userAns:answers[group.key+":"+index]??null,correctAns:Number.isInteger(question.answer)?question.answer:null})))}const dateLabel=item.dateLabel||(item.completedAt?new Date(item.completedAt).toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");return{...item,id:item.id??null,dateLabel,paper:item.paper||((Array.isArray(item.papers)&&item.papers[0])||"cdp"),paperTitle:item.paperTitle||((Array.isArray(item.papers)&&item.papers.join(" · "))||"अभ्यास टेस्ट"),score:Number(item.score??item.correctCount??0),total:Number(item.total??item.questionCount??items.length),items}}
 function attemptFingerprint(item){return item.id!=null?"id:"+item.id:[item.completedAt||item.dateLabel||"",item.roll||"",item.paperTitle||"",item.score??"",item.total??"",JSON.stringify(item.items||[])].join("|")}
 function getAttempts(){const legacy=parseAttemptList("tetTestHistory"),current=parseAttemptList(HISTORY_KEY),all=new Map();[...legacy,...current].forEach(raw=>{const item=normalizeAttempt(raw);if(!item)return;const key=attemptFingerprint(item),previous=all.get(key);all.set(key,previous?{...previous,...item,items:item.items.length?item.items:previous.items}:item)});const list=[...all.values()].sort((a,b)=>{const left=Date.parse(a.completedAt||a.dateLabel||"")||0,right=Date.parse(b.completedAt||b.dateLabel||"")||0;return right-left});try{const serialized=JSON.stringify(list);if(localStorage.getItem(HISTORY_KEY)!==serialized)localStorage.setItem(HISTORY_KEY,serialized)}catch(error){console.warn("पुरानी टेस्ट हिस्ट्री को स्थानीय रूप से पढ़/सहेज नहीं सके",error)}return list}
 
 function saveAttempt(att){const list=getAttempts();list.unshift(normalizeAttempt(att));try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list));}catch(error){console.warn("टेस्ट हिस्ट्री स्थानीय रूप से सहेजी नहीं जा सकी",error)}}
+
+function buildReviewRows(items){
+  return items.map((it,i)=>{
+    const isUnanswered = it.userAns==null;
+    const isCorrect = !isUnanswered && it.userAns===it.correctAns;
+    const cls = isUnanswered ? "pending-row" : (isCorrect ? "right-row" : "wrong-row");
+    const status = isUnanswered ? "छोड़ा गया" : (isCorrect ? "सही" : "गलत");
+    const u = isUnanswered ? "छोड़ा गया" : (`${L[it.userAns]}) ${it.options[it.userAns]??"-"}`);
+    const c = it.correctAns==null ? "-" : (`${L[it.correctAns]}) ${it.options[it.correctAns]??"-"}`);
+    return `<tr class="${cls}"><td>${i+1}</td><td>${it.q}</td><td><b>${status}</b></td><td>${u}</td><td>${c}</td></tr>`;
+  }).join("");
+}
 
 function renderAttemptHistory(){
   const card=$("#attemptHistoryCard"), listEl=$("#attemptHistoryList");
@@ -252,18 +299,13 @@ function renderAttemptHistory(){
 
 function openHistoryModal(idx){
   const a=getAttempts()[idx]; if(!a)return;
-  const rows=a.items.map((it,i)=>{
-    const cls=it.userAns==null?"pending-row":(it.userAns===it.correctAns?"right-row":"wrong-row");
-    const u=it.userAns==null?"छोड़ा गया":(it.options[it.userAns]??"-");
-    const c=it.correctAns==null?"-":(it.options[it.correctAns]??"-");
-    return `<tr class="${cls}"><td>${i+1}</td><td>${it.q}</td><td>${u}</td><td>${c}</td></tr>`;
-  }).join("");
+  const rows=buildReviewRows(a.items);
   $("#modal").innerHTML=`<div class="card" style="position:fixed;inset:20px;z-index:9999;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
       <h3>${a.paperTitle} (${a.score}/${a.total})</h3>
       <button type="button" id="closeModal">बंद करें</button>
     </div>
-    <table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="table-wrap"><table class="history-review-table"><thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
   $("#closeModal").onclick=()=>$("#modal").innerHTML="";
 }
@@ -345,10 +387,12 @@ function submitExam(manual=true){
   if(!st)return;
   if(manual&&!window.confirm("क्या आप सच में परीक्षा जमा करना चाहते हैं? जमा करने के बाद आप अपने उत्तर नहीं बदल पाएँगे।"))return;
   clearInterval(timerId);
-  let score=0;
+  let score=0, wrong=0, skipped=0;
   const items=st.qs.map((q,i)=>{
     const userAns=st.ans[i];
-    if(userAns!==null && userAns===q.answer) score++;
+    if(userAns===null) skipped++;
+    else if(userAns===q.answer) score++;
+    else wrong++;
     return {q:q.q,options:q.options,userAns,correctAns:q.answer};
   });
   saveAttempt({
@@ -363,11 +407,27 @@ function submitExam(manual=true){
   });
   $("#exam").classList.add("hidden");
   $("#result").classList.remove("hidden");
-  $("#result").innerHTML=`<div class="wrap"><div class="card">
-    <h2>परिणाम: ${st.paperTitle}</h2>
-    <div class="score">${score} / ${st.qs.length}</div>
-    <p><button type="button" class="primary" id="backHome">होम / पुराने टेस्ट देखें</button></p>
-  </div></div>`;
+  $("#result").innerHTML=`<div class="wrap">
+    <div class="card">
+      <h2>परिणाम: ${st.paperTitle}</h2>
+      <div class="score">${score} / ${st.qs.length}</div>
+      <div class="stats">
+        <div>सही उत्तर<b style="color:#218b53">${score}</b></div>
+        <div>गलत उत्तर<b style="color:#9c2828">${wrong}</b></div>
+        <div>छोड़े गए<b style="color:#715819">${skipped}</b></div>
+      </div>
+      <p><button type="button" class="primary" id="backHome">होम / पुराने टेस्ट देखें</button></p>
+    </div>
+    <div class="card">
+      <h3>उत्तर कुंजी और समीक्षा</h3>
+      <div class="table-wrap">
+        <table class="history-review-table">
+          <thead><tr><th>#</th><th>प्रश्न</th><th>स्थिति</th><th>आपका उत्तर</th><th>सही उत्तर</th></tr></thead>
+          <tbody>${buildReviewRows(items)}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
   $("#backHome").onclick=()=>{$("#result").classList.add("hidden");$("#home").classList.remove("hidden");renderAttemptHistory();};
 }
 
