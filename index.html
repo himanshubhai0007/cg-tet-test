@@ -125,6 +125,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
   </section>
   <section class="card">
     <small style="color:#255bd4;font-weight:bold">परीक्षा तक शेष समय</small>
+    <p style="margin:6px 0 12px;font-weight:bold;color:#18395f">परीक्षा तिथि: 3 जनवरी 2027</p>
     <div class="countdown-grid">
       <div><b id="cdDays">--</b>दिन</div><div><b id="cdHours">--</b>घंटे</div>
       <div><b id="cdMinutes">--</b>मिनट</div><div><b id="cdSeconds">--</b>सेकंड</div>
@@ -1268,8 +1269,8 @@ $("#start").onclick = () => {
   startExam(paper, label);
 };
 
-// परीक्षा की तारीख: 29 दिसंबर 2026 (स्थानीय समय)
-const targetDate = new Date(2026, 11, 29, 0, 0, 0).getTime();
+// परीक्षा की तारीख: 3 जनवरी 2027 (स्थानीय समय)
+const targetDate = new Date(2027, 0, 3, 0, 0, 0).getTime();
 function tickCountdown(){
   const diff = Math.max(0, targetDate - Date.now());
   $("#cdDays").textContent = Math.floor(diff / 86400000);
