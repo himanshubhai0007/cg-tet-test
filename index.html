@@ -217,7 +217,7 @@ function writeStorage(key, val){
   try { window.localStorage.setItem(key, val); } catch { memStore[key] = val; }
 }
 
-const BANK_VERSION = "tetBank_v5_social1";
+const BANK_VERSION = "tetBank_v6_social2";
 const HISTORY_KEY = "tetAttempts_v1";
 const L = ["A","B","C","D"];
 let bank = {}, st = null, timerId = null, selectedLevel = "", selectedLevelLabel = "सामान्य", deferredPrompt = null;
