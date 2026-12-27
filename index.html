@@ -1117,6 +1117,7 @@ function parseAttemptList(key){
 function attemptSectionKey(label){
   const s = String(label);
   if (s.includes("सामाजिक विज्ञान") || s.toLowerCase().includes("ss1")) return "ss1";
+  if (s.includes("सेट 2") || s.toLowerCase().includes("ss2")) return "ss2";
   const rts = REAL_TEST_SERIES.find(t => s.includes(t.title) || s.toLowerCase().includes(t.key));
   if (rts) return rts.key;
   if (s.includes("अभ्यास 6") || s.toLowerCase().includes("cdp6")) return "cdp6";
