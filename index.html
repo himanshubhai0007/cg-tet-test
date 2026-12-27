@@ -1099,7 +1099,7 @@ const REAL_TEST_SERIES = [
   {key:"rts4", title:"CDP Real Test Series 4", subtitle:"अभ्यास सेट (बाद में प्रश्न जोड़ें)", questions:[]}
 ];
 
-const DEFAULT_SETS = { cdp: seedCDP, cdp2026: seed2026, cdp3: seed3, cdp4: seed4, cdp5: seed5, cdp6: seed6, ss1: seedSS1 };
+const DEFAULT_SETS = { cdp: seedCDP, cdp2026: seed2026, cdp3: seed3, cdp4: seed4, cdp5: seed5, cdp6: seed6, ss1: seedSS1, ss2: seedSS2 };
 
 try { bank = JSON.parse(readStorage("tetBank") || "{}"); } catch { bank = {}; }
 const forceUpgrade = readStorage("tetBankVersion") !== BANK_VERSION;
