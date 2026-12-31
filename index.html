@@ -124,6 +124,18 @@ body:has(#home.hidden) #importantMenuWrap{display:none}
 #importantSubjects .important-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:16px}
 #importantSubjects .important-subject{background:#eef3ff;border:1px solid #d7e3ff;border-radius:9px;padding:16px;color:#18395f}
 #importantSubjects .important-subject h2{font-size:19px;margin:0}
+/* Home exam countdown */
+.exam-countdown{position:relative;overflow:hidden;background:radial-gradient(ellipse at 95% 5%,#275f91 0,transparent 48%),linear-gradient(120deg,#10243d,#18395f 65%,#193f64);border:1px solid #315a82;color:#fff;box-shadow:0 8px 24px #16395830}
+.exam-countdown .countdown-label{display:inline-flex;align-items:center;gap:9px;color:#a9e7ff;font-size:14px;font-weight:700;letter-spacing:.3px}
+.exam-countdown .countdown-label::before{content:"";width:9px;height:9px;border-radius:50%;background:#65e5d1;box-shadow:0 0 10px #65e5d1;animation:countdownGlow 2s ease-in-out infinite}
+.exam-countdown .countdown-date{margin:7px 0 16px;font-size:15px;color:#d7e7f7;font-weight:600}
+.exam-countdown .countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,14px);margin:0}
+.exam-countdown .countdown-grid div{min-width:0;padding:clamp(9px,2vw,18px) 4px;border-radius:12px;border:1px solid #ffffff35;background:#ffffff12;color:#d7e7f7;font-size:13px;font-weight:600;box-shadow:inset 0 1px 0 #ffffff20}
+.exam-countdown .countdown-grid b{display:block;font-family:Consolas,"Courier New",monospace;font-size:clamp(24px,5vw,42px);line-height:1.15;margin-bottom:5px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 15px #8bdcff50}
+.exam-countdown .countdown-grid div:last-child{background:#52dcca20;border-color:#65e5d180}
+.exam-countdown #cdSeconds{color:#8ff5e2}
+@keyframes countdownGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.exam-countdown .countdown-label::before{animation:none}}
 </style>
 </head>
 <body>
@@ -152,9 +164,9 @@ body:has(#home.hidden) #importantMenuWrap{display:none}
     <h1>विभागीय टीईटी कंप्यूटर आधारित अभ्यास परीक्षा</h1>
     <span class="muted">बाल विकास के सभी सेट और सामाजिक विज्ञान अभ्यास सेट 1 उपलब्ध हैं</span>
   </section>
-  <section class="card">
-    <small style="color:#255bd4;font-weight:bold">परीक्षा तक शेष समय</small>
-    <p style="margin:6px 0 12px;font-weight:bold;color:#18395f">परीक्षा तिथि: 3 जनवरी 2027</p>
+  <section class="card exam-countdown">
+    <small class="countdown-label">परीक्षा तक शेष समय</small>
+    <p class="countdown-date">परीक्षा तिथि: 3 जनवरी 2027</p>
     <div class="countdown-grid">
       <div><b id="cdDays">--</b>दिन</div><div><b id="cdHours">--</b>घंटे</div>
       <div><b id="cdMinutes">--</b>मिनट</div><div><b id="cdSeconds">--</b>सेकंड</div>
