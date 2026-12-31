@@ -184,6 +184,7 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
   </section>
   <section class="card">
     <h3>हिंदी पिछले साल प्रश्न</h3>
+    <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="hindi2026Selected"> हिंदी प्रश्नपत्र 2026 (चयनित 17 प्रश्न)</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="hindi2024"> हिंदी प्रश्नपत्र 2024 (30 प्रश्न)</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="hindi2022"> हिंदी प्रश्नपत्र 2022 (30 प्रश्न)</label>
     <label style="display:block;margin:8px 0"><input type="radio" name="paper" value="hindi2019"> हिंदी प्रश्नपत्र 2019 (30 प्रश्न)</label>
@@ -9133,6 +9134,179 @@ const seedHindi2017 = [
   }
 ];
 
+const seedHindi2026Selected = [
+  {
+    "q": "31. ‘पूछने योग्य’ वाक्यांश के लिए शब्द प्रयुक्त होता है-\n(J) द्रष्टव्य\n(K) खेचर\n(L) कर्तव्य\n(M) प्रष्टव्य",
+    "options": [
+      "केवल J और M",
+      "केवल K और L",
+      "केवल J",
+      "केवल M"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "34. रचना की दृष्टि से क्रिया के भेद हैं-\n(J) यौगिक क्रिया\n(K) प्रेरणार्थक क्रिया\n(L) सकर्मक क्रिया\n(M) अकर्मक क्रिया",
+    "options": [
+      "केवल J और K",
+      "केवल K और L",
+      "केवल L और M",
+      "K, L और M"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "35. वाह! कितना सुंदर दृश्य है। राम, लक्ष्मण, भरत और शत्रुघ्न राजमहल में पधारे।\nइस वाक्य में विराम-चिह्न प्रयुक्त हैं-",
+    "options": [
+      "पूर्ण विराम, योजक-चिह्न",
+      "विस्मयादिबोधक, अर्द्धविराम, पूर्ण विराम",
+      "विस्मयादिबोधक, अल्प विराम, पूर्ण विराम",
+      "विस्मयादिबोधक, अल्प विराम, प्रश्नवाचक, पूर्ण विराम"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "37. धनुष्टंकार में कौन-सी संधि है?",
+    "options": [
+      "स्वर संधि",
+      "व्यंजन संधि",
+      "विसर्ग संधि",
+      "उपर्युक्त में से कोई नहीं"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "41. निम्नलिखित में से पुल्लिंग शब्द नहीं है-",
+    "options": [
+      "वचन",
+      "अध्याय",
+      "क्रोध",
+      "प्रार्थना"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "42. ‘सैन्धव’ का पर्यायवाची शब्द है-",
+    "options": [
+      "मगवा",
+      "अश्व",
+      "वारि",
+      "तड़ाग"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "43. संज्ञाओं की पुनरावृत्ति को रोककर वाक्यों को सौंदर्ययुक्त बनाता है-",
+    "options": [
+      "क्रिया",
+      "सर्वनाम",
+      "विशेषण",
+      "क्रिया-विशेषण"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "45. अर्थ के आधार पर वाक्य के कितने भेद होते हैं?",
+    "options": [
+      "आठ",
+      "छः",
+      "चार",
+      "नौ"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "46. ‘ऊँचे-नीचे पैर पड़ना’ मुहावरे का सही अर्थ चुनिए-",
+    "options": [
+      "बहकावे में आना",
+      "नशे में चलना",
+      "बुराई में पड़ जाना",
+      "चक्कर आना"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "48. ‘युद्ध में शहीद हो जाना’ अर्थ के लिए सही मुहावरा चुनिए-",
+    "options": [
+      "जान पर खेलना",
+      "अंगारों पर लोटना",
+      "अन्न-जल उठना",
+      "लड़ाई में खेत आना"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "52. ‘महानदी’ शब्द किस संज्ञा का उदाहरण है?",
+    "options": [
+      "जातिवाचक",
+      "समूहवाचक",
+      "व्यक्तिवाचक",
+      "भाववाचक"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "53. ‘पतिव्रता’ में कौन सा समास है?",
+    "options": [
+      "सम्बन्ध बहुब्रीहि",
+      "अधिकरण बहुब्रीहि",
+      "अपादान बहुब्रीहि",
+      "करण बहुब्रीहि"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "54. निम्नलिखित में से तत्सम शब्द है-",
+    "options": [
+      "सलाई",
+      "सुई",
+      "सौत",
+      "क्षीर"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "55. छत्तीसगढ़ राज्य के निर्माण के समय यहाँ कितने जिले थे?",
+    "options": [
+      "16",
+      "15",
+      "14",
+      "12"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "56. छत्तीसगढ़ अपने मातृ राज्य मध्य प्रदेश का कितने वर्षों तक हिस्सा रहा?",
+    "options": [
+      "40 वर्षों तक",
+      "44 वर्षों तक",
+      "42 वर्षों तक",
+      "43 वर्षों तक"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "57. सन् 1998 से पूर्व अविभाजित बिलासपुर जिले के विभाजन के पश्चात वर्तमान में जिले हैं-\n(J) बिलासपुर\n(K) जांजगीर-चांपा\n(L) कोरबा\n(M) मुंगेली",
+    "options": [
+      "केवल J और K",
+      "केवल J और L",
+      "J, K और L",
+      "J, K, L और M"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "60. लिखित सामग्री को बिना आवाज किए चुपचाप मन ही मन पढ़ना, वाचन का कौन-सा प्रकार है?",
+    "options": [
+      "अनुकरण वाचन",
+      "आदर्श वाचन",
+      "सस्वर वाचन",
+      "मौन वाचन"
+    ],
+    "answer": 3
+  }
+];
+
 const DEFAULT_SETS = { cdp: seedCDP, cdp2026: seed2026, cdp3: seed3, cdp4: seed4, cdp5: seed5, cdp6: seed6, ss1: seedSS1, ss2: seedSS2 };
 
 try { bank = JSON.parse(readStorage("tetBank") || "{}"); } catch { bank = {}; }
@@ -9167,6 +9341,7 @@ if (!Array.isArray(bank.hindi2024) || !bank.hindi2024.length) bank.hindi2024 = s
 if (!Array.isArray(bank.hindi2022) || !bank.hindi2022.length) bank.hindi2022 = seedHindi2022;
 if (!Array.isArray(bank.hindi2019) || !bank.hindi2019.length) bank.hindi2019 = seedHindi2019;
 if (!Array.isArray(bank.hindi2017) || !bank.hindi2017.length) bank.hindi2017 = seedHindi2017;
+if (!Array.isArray(bank.hindi2026Selected) || !bank.hindi2026Selected.length) bank.hindi2026Selected = seedHindi2026Selected;
 writeStorage("tetBankVersion", BANK_VERSION);
 if (!Array.isArray(bank.ssImportant1) || !bank.ssImportant1.length) bank.ssImportant1 = seedSSImportant1;
 if (!Array.isArray(bank.ssImportant2) || !bank.ssImportant2.length) bank.ssImportant2 = seedSSImportant2;
@@ -9180,6 +9355,7 @@ function parseAttemptList(key){
 }
 function attemptSectionKey(label){
   const s = String(label);
+  if (s.includes("हिंदी प्रश्नपत्र 2026") || s.toLowerCase().includes("hindi2026selected")) return "hindi2026Selected";
   if (s.includes("हिंदी प्रश्नपत्र 2017") || s.toLowerCase().includes("hindi2017")) return "hindi2017";
   if (s.includes("हिंदी प्रश्नपत्र 2019") || s.toLowerCase().includes("hindi2019")) return "hindi2019";
   if (s.includes("हिंदी प्रश्नपत्र 2022") || s.toLowerCase().includes("hindi2022")) return "hindi2022";
@@ -9211,6 +9387,7 @@ function attemptSectionKey(label){
   return bank[label] ? label : null;
 }
 function paperLabelFromKey(key){
+  if (key === "hindi2026Selected") return "हिंदी प्रश्नपत्र 2026 (चयनित)";
   if (key === "hindi2017") return "हिंदी प्रश्नपत्र 2017";
   if (key === "hindi2019") return "हिंदी प्रश्नपत्र 2019";
   if (key === "hindi2022") return "हिंदी प्रश्नपत्र 2022";
@@ -9399,7 +9576,7 @@ function renderExam(){
           <div class="cb-qbar"><span><b>Question No. ${st.idx+1}</b> &nbsp;Multiple Choice Question</span><small>Marks: 1 &nbsp;|&nbsp; Negative Marks: 0</small></div>
           <div class="cb-qarea">
             <label class="cb-bookmark"><input type="checkbox" id="markRev" ${st.rev[st.idx]?'checked':''}> Bookmark this Question</label>
-            <div class="cb-question" id="cbQuestion">${esc(qText)}</div>
+            <div class="cb-question" id="cbQuestion" style="white-space:pre-wrap">${esc(qText)}</div>
             <div class="cb-options">${options.map((op,i)=>`<button type="button" class="cb-option ${st.ans[st.idx]===i?'selected':''}" data-opt="${i}"><i class="cb-radio"></i><span class="cb-letter">${L[i]}.</span><span>${esc(op)}</span></button>`).join('')}</div>
           </div>
           <div class="cb-bottomline"><span>Practice Test</span><span>Question ${st.idx+1} of ${qs.length}</span></div>
