@@ -112,6 +112,18 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 .cb-action:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:760px){.cb-layout{grid-template-columns:1fr}.cb-sidebar{border-right:0;border-bottom:1px solid #aaa}.cb-summary{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}.cb-total{grid-column:1/-1}.cb-section-title{display:none}.cb-palette{display:none}.cb-qarea{min-height:350px}.cb-brandbar{height:75px}.cb-emblem{width:55px;height:55px}.cb-brand{font-size:16px}.cb-timer{min-width:130px;font-size:13px}.cb-timer b{font-size:16px}.cb-tools{display:none}.cb-sectionbar strong{margin-left:8px}}
 
+/* Important questions menu */
+#importantMenuWrap{position:relative;margin-left:auto;color:#1d2a40}
+#importantMenuWrap summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:42px;height:38px;border:1px solid #93a9c7;border-radius:7px;background:#fff}
+#importantMenuWrap summary::-webkit-details-marker{display:none}
+#importantMenuWrap .menu-bars{display:grid;gap:4px;width:19px}
+#importantMenuWrap .menu-bars i{display:block;height:2px;background:#18395f;border-radius:2px}
+#importantMenuWrap .menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;background:#fff;border:1px solid #ccd5e2;border-radius:8px;padding:8px;box-shadow:0 5px 20px #10294b30;width:max-content;max-width:80vw}
+#importantMenuWrap .menu-panel button{text-align:left;width:100%;white-space:normal}
+body:has(#home.hidden) #importantMenuWrap{display:none}
+#importantSubjects .important-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:16px}
+#importantSubjects .important-subject{background:#eef3ff;border:1px solid #d7e3ff;border-radius:9px;padding:16px;color:#18395f}
+#importantSubjects .important-subject h2{font-size:19px;margin:0}
 </style>
 </head>
 <body>
@@ -127,7 +139,11 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
 <header>
   <b>विभागीय टीईटी <small style="display:block;color:#b8c5da">कंप्यूटर आधारित परीक्षा · अभ्यास पोर्टल</small></b>
   <span>अभ्यास परीक्षा</span>
-  <button id="installApp" class="install-button" type="button" hidden>मोबाइल ऐप इंस्टॉल करें</button>
+<details id="importantMenuWrap">
+  <summary aria-label="मेन्यू"><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+  <div class="menu-panel"><button type="button" id="openImportantSubjects">Most Most Important Questions</button></div>
+</details>
+    <button id="installApp" class="install-button" type="button" hidden>मोबाइल ऐप इंस्टॉल करें</button>
 </header>
 
 <div id="home" class="wrap">
@@ -223,6 +239,19 @@ button{padding:10px 15px;border:1px solid #ccd5e2;border-radius:7px;background:#
   <section class="card">
     <p class="muted">यहाँ CDP के बड़े टेस्ट सेट्स रहेंगे। बाद में <code>REAL_TEST_SERIES</code> या <code>localStorage.tetBank</code> में प्रश्न जोड़ दें।</p>
     <div id="realTestSeriesGrid" class="ts-grid"></div>
+  </section>
+</div>
+
+<div id="importantSubjects" class="wrap hidden">
+  <section class="card">
+    <button type="button" id="backFromImportantSubjects">← वापस</button>
+    <h1>Most Most Important Questions</h1>
+    <div class="important-subject-grid">
+      <article class="important-subject"><h2>CDP</h2></article>
+      <article class="important-subject"><h2>HINDI</h2></article>
+      <article class="important-subject"><h2>ENGLISH</h2></article>
+      <article class="important-subject"><h2>SST</h2></article>
+    </div>
   </section>
 </div>
 
@@ -9665,6 +9694,24 @@ $("#installApp").onclick = async () => {
 if ("serviceWorker" in navigator){
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+</script>
+<script>
+(function(){
+  const menu=document.getElementById("importantMenuWrap");
+  const home=document.getElementById("home");
+  const page=document.getElementById("importantSubjects");
+  document.getElementById("openImportantSubjects").addEventListener("click",()=>{
+    if(home.classList.contains("hidden")) return;
+    menu.open=false; home.classList.add("hidden"); page.classList.remove("hidden");
+    window.scrollTo(0,0); document.getElementById("backFromImportantSubjects").focus();
+  });
+  document.getElementById("backFromImportantSubjects").addEventListener("click",()=>{
+    page.classList.add("hidden"); home.classList.remove("hidden");
+    window.scrollTo(0,0); menu.querySelector("summary").focus();
+  });
+  document.addEventListener("click",e=>{if(!menu.contains(e.target)) menu.open=false;});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus();}});
+})();
 </script>
 </body>
 </html>
