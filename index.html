@@ -259,7 +259,7 @@ body:has(#home.hidden) #importantMenuWrap{display:none}
     <button type="button" id="backFromImportantSubjects">← वापस</button>
     <h1>Most Most Important Questions</h1>
     <div class="important-subject-grid">
-      <article class="important-subject"><h2>CDP</h2></article>
+      <article class="important-subject"><h2>CDP</h2><button type="button" class="primary" id="startCdpMostImportant" style="margin-top:12px">पूरा सेट 1 · 27 प्रश्न →</button></article>
       <article class="important-subject"><h2>HINDI</h2></article>
       <article class="important-subject"><h2>ENGLISH</h2></article>
       <article class="important-subject"><h2>SST</h2></article>
@@ -9348,6 +9348,279 @@ const seedHindi2026Selected = [
   }
 ];
 
+const seedCdpMostImportant1 = [
+  {
+    "q": "1. वाइगोत्स्की के अनुसार किसी बच्चे को अस्थायी सहायता देकर सीखने में प्रगति कराने का अभ्यास क्या कहलाता है?",
+    "options": [
+      "अनुबंधन",
+      "पाड़ / ढांचा / मचान",
+      "आत्मसात्करण",
+      "पुनर्बलन"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "2. जीन पियाजे के अनुसार संज्ञानात्मक विकास की किस अवस्था में बच्चा अमूर्त चिंतन प्रारंभ करता है?",
+    "options": [
+      "संवेदी-गामक अवस्था",
+      "पूर्व-संक्रियात्मक अवस्था",
+      "मूर्त संक्रियात्मक अवस्था",
+      "औपचारिक संक्रियात्मक अवस्था"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "3. राष्ट्रीय पाठ्यचर्या की रूपरेखा 2005 के तहत पाठ्यचर्या निर्माण का कार्य किसे सौंपा गया था?",
+    "options": [
+      "केंद्रीय माध्यमिक शिक्षा बोर्ड",
+      "विश्वविद्यालय अनुदान आयोग",
+      "राष्ट्रीय शैक्षिक अनुसंधान और प्रशिक्षण परिषद",
+      "राष्ट्रीय अध्यापक शिक्षा परिषद"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "4. डिस्लेक्सिया मुख्य रूप से किस प्रकार की अधिगम अक्षमता है?",
+    "options": [
+      "गणना संबंधी",
+      "लेखन संबंधी",
+      "श्रवण संबंधी",
+      "पठन संबंधी"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "5. 'प्रयास एवं त्रुटि का सिद्धांत' किस मनोवैज्ञानिक ने दिया है?",
+    "options": [
+      "एडवर्ड थॉर्नडाइक",
+      "इवान पावलोव",
+      "बी. एफ. स्किनर",
+      "जीन पियाजे"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "6. शिक्षा का अधिकार अधिनियम 2009 के अनुसार किस आयु वर्ग के बच्चों के लिए निःशुल्क एवं अनिवार्य शिक्षा का प्रावधान है?",
+    "options": [
+      "3 से 10 वर्ष",
+      "5 से 12 वर्ष",
+      "6 से 14 वर्ष",
+      "6 से 18 वर्ष"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "7. बालक के भाषा विकास में सबसे पहले कौन-सा कौशल विकसित होता है ?",
+    "options": [
+      "बोलना",
+      "पढ़ना",
+      "सुनना",
+      "लिखना"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "8. किसी बच्चे को अस्थायी सहायता देकर उसके सीखने (अधिगम) में प्रगति कराने का प्रयास क्या कहलाता है? [बाल विकास / CDP]",
+    "options": [
+      "अनुकूलन (Adaptation)",
+      "पाड़ / ढाँचा निर्माण (Scaffolding)",
+      "पुनर्बलन (Reinforcement)",
+      "समावेशन (Inclusion)"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "9. 2.636363... (आवर्ती दशमलव) का भिन्न में मान क्या होगा? [गणित]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "26/11",
+      "29/11",
+      "27/11",
+      "31/11"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "10. जीन पियाजे के अनुसार संज्ञानात्मक विकास की किस अवस्था में बच्चा अमूर्त चिंतन (Abstract Thinking) प्रारंभ करता है? [बाल विकास / CDP]",
+    "options": [
+      "संवेदी-गामक अवस्था",
+      "पूर्व-संक्रियात्मक अवस्था",
+      "मूर्त-संक्रियात्मक अवस्था",
+      "औपचारिक-संक्रियात्मक अवस्था"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "11. 'महापुरुष' शब्द में कौन-सा समास है? [हिंदी व्याकरण]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "द्वंद्व समास",
+      "कर्मधारय समास",
+      "अव्ययीभाव समास",
+      "बहुव्रीहि समास"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "12. 'डिस्लेक्सिया' (Dyslexia) मुख्य रूप से किस प्रकार की अधिगम अक्षमता है? [बाल विकास / CDP]",
+    "options": [
+      "गणितीय गणना संबंधी",
+      "लेखन संबंधी",
+      "शारीरिक गतिक संबंधी",
+      "पठन (पढ़ने) संबंधी"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "13. 'प्रयास एवं त्रुटि का सिद्धांत' (Trial and Error Theory) किस मनोवैज्ञानिक द्वारा दिया गया है? [बाल विकास / CDP]",
+    "options": [
+      "एडवर्ड थार्नडाइक",
+      "इवान पावलोव",
+      "बी.एफ. स्किनर",
+      "अल्बर्ट बंडूरा"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "14. RTE अधिनियम 2009 के अनुसार किस आयु वर्ग के बच्चों के लिए निःशुल्क एवं अनिवार्य शिक्षा का प्रावधान है? [बाल विकास / CDP]",
+    "options": [
+      "3 से 10 वर्ष",
+      "5 से 12 वर्ष",
+      "6 से 14 वर्ष",
+      "6 से 18 वर्ष"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "15. एक गाड़ी 72 किमी/घंटे की चाल से चलती है, तो वह 500 मीटर की दूरी कितने सेकंड में तय करेगी? [गणित]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "20 सेकंड",
+      "25 सेकंड",
+      "30 सेकंड",
+      "35 सेकंड"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "16. बालक में भाषा विकास के लिए सर्वप्रथम कौन-सा कौशल विकसित होता है? [बाल विकास / CDP]",
+    "options": [
+      "बोलना",
+      "पढ़ना",
+      "सुनना (श्रवण)",
+      "लिखना"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "17. व्यंजक 2 + 3 × 2 × 4 ÷ 2 का मान BODMAS नियम के अनुसार कितना होगा? [गणित]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "20",
+      "14",
+      "16",
+      "18"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "18. वाइगोत्स्की के अनुसार किसी बच्चे को अस्थायी सहायता देकर सीखने में प्रगति कराने का अभ्यास क्या कहलाता है? [बाल विकास / CDP]",
+    "options": [
+      "अनुबंधन / अनुकूलन (Adaptation)",
+      "पाड़ / ढाँचा / मचान निर्माण (Scaffolding)",
+      "आत्मसात्करण / पुनर्बलन (Reinforcement)",
+      "पुनर्बलन / समावेशन (Inclusion)"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "19. 2.636363... (आवर्ती दशमलव) का भिन्न में मान क्या होगा? [गणित]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "26/11",
+      "29/11",
+      "27/11",
+      "31/11"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "20. जीन पियाजे के अनुसार संज्ञानात्मक विकास की किस अवस्था में बच्चा अमूर्त चिंतन (Abstract Thinking) प्रारंभ करता है? [बाल विकास / CDP]",
+    "options": [
+      "संवेदी-गामक अवस्था",
+      "पूर्व-संक्रियात्मक अवस्था",
+      "मूर्त-संक्रियात्मक अवस्था",
+      "औपचारिक-संक्रियात्मक अवस्था"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "21. 'महापुरुष' शब्द में कौन-सा समास है? [हिंदी व्याकरण]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "द्वंद्व समास",
+      "कर्मधारय समास",
+      "अव्ययीभाव समास",
+      "बहुव्रीहि समास"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "22. राष्ट्रीय पाठ्यचर्या की रूपरेखा 2005 के तहत पाठ्यचर्या निर्माण का कार्य किसे सौंपा गया था? [बाल विकास / CDP]",
+    "options": [
+      "केंद्रीय माध्यमिक शिक्षा बोर्ड",
+      "विश्वविद्यालय अनुदान आयोग",
+      "राष्ट्रीय शैक्षिक अनुसंधान और प्रशिक्षण परिषद (NCERT)",
+      "राष्ट्रीय अध्यापक शिक्षा परिषद"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "23. 'डिस्लेक्सिया' (Dyslexia) मुख्य रूप से किस प्रकार की अधिगम अक्षमता है? [बाल विकास / CDP]",
+    "options": [
+      "गणितीय गणना संबंधी",
+      "लेखन संबंधी",
+      "श्रवण संबंधी / शारीरिक गतिक संबंधी",
+      "पठन (पढ़ने) संबंधी"
+    ],
+    "answer": 3
+  },
+  {
+    "q": "24. 'प्रयास एवं त्रुटि का सिद्धांत' (Trial and Error Theory) किस मनोवैज्ञानिक ने दिया है? [बाल विकास / CDP]",
+    "options": [
+      "एडवर्ड थार्नडाइक",
+      "इवान पावलोव",
+      "बी.एफ. स्किनर",
+      "जीन पियाजे / अल्बर्ट बंडूरा"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "25. शिक्षा का अधिकार (RTE) अधिनियम 2009 के अनुसार किस आयु वर्ग के बच्चों के लिए निःशुल्क एवं अनिवार्य शिक्षा का प्रावधान है? [बाल विकास / CDP]",
+    "options": [
+      "3 से 10 वर्ष",
+      "5 से 12 वर्ष",
+      "6 से 14 वर्ष",
+      "6 से 18 वर्ष"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "26. एक गाड़ी 72 किमी/घंटे की चाल से चलती है, तो वह 500 मीटर की दूरी कितने सेकंड में तय करेगी? [गणित]\n(कुछ विकल्प अभ्यास हेतु जोड़े गए हैं।)",
+    "options": [
+      "20 सेकंड",
+      "25 सेकंड",
+      "30 सेकंड",
+      "35 सेकंड"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "27. बालक के भाषा विकास में सबसे पहले (सर्वप्रथम) कौन-सा कौशल विकसित होता है? [बाल विकास / CDP]",
+    "options": [
+      "बोलना",
+      "पढ़ना",
+      "सुनना (श्रवण)",
+      "लिखना"
+    ],
+    "answer": 2
+  }
+];
+
 const DEFAULT_SETS = { cdp: seedCDP, cdp2026: seed2026, cdp3: seed3, cdp4: seed4, cdp5: seed5, cdp6: seed6, ss1: seedSS1, ss2: seedSS2 };
 
 try { bank = JSON.parse(readStorage("tetBank") || "{}"); } catch { bank = {}; }
@@ -9383,6 +9656,7 @@ if (!Array.isArray(bank.hindi2022) || !bank.hindi2022.length) bank.hindi2022 = s
 if (!Array.isArray(bank.hindi2019) || !bank.hindi2019.length) bank.hindi2019 = seedHindi2019;
 if (!Array.isArray(bank.hindi2017) || !bank.hindi2017.length) bank.hindi2017 = seedHindi2017;
 if (!Array.isArray(bank.hindi2026Selected) || !bank.hindi2026Selected.length) bank.hindi2026Selected = seedHindi2026Selected;
+if (!Array.isArray(bank.cdpMostImportant1) || bank.cdpMostImportant1.length < seedCdpMostImportant1.length) bank.cdpMostImportant1 = seedCdpMostImportant1;
 writeStorage("tetBankVersion", BANK_VERSION);
 if (!Array.isArray(bank.ssImportant1) || !bank.ssImportant1.length) bank.ssImportant1 = seedSSImportant1;
 if (!Array.isArray(bank.ssImportant2) || !bank.ssImportant2.length) bank.ssImportant2 = seedSSImportant2;
@@ -9396,6 +9670,7 @@ function parseAttemptList(key){
 }
 function attemptSectionKey(label){
   const s = String(label);
+  if (s.toLowerCase().includes("cdpmostimportant1") || s.includes("CDP Most Most Important")) return "cdpMostImportant1";
   if (s.includes("हिंदी प्रश्नपत्र 2026") || s.toLowerCase().includes("hindi2026selected")) return "hindi2026Selected";
   if (s.includes("हिंदी प्रश्नपत्र 2017") || s.toLowerCase().includes("hindi2017")) return "hindi2017";
   if (s.includes("हिंदी प्रश्नपत्र 2019") || s.toLowerCase().includes("hindi2019")) return "hindi2019";
@@ -9428,6 +9703,7 @@ function attemptSectionKey(label){
   return bank[label] ? label : null;
 }
 function paperLabelFromKey(key){
+  if (key === "cdpMostImportant1") return "CDP Most Most Important सेट 1";
   if (key === "hindi2026Selected") return "हिंदी प्रश्नपत्र 2026 (चयनित)";
   if (key === "hindi2017") return "हिंदी प्रश्नपत्र 2017";
   if (key === "hindi2019") return "हिंदी प्रश्नपत्र 2019";
@@ -9724,6 +10000,14 @@ if ("serviceWorker" in navigator){
   document.addEventListener("click",e=>{if(!menu.contains(e.target)) menu.open=false;});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus();}});
 })();
+</script>
+<script>
+document.getElementById("startCdpMostImportant").addEventListener("click",()=>{
+  if(!Array.isArray(bank.cdpMostImportant1)||!bank.cdpMostImportant1.length) return;
+  document.getElementById("importantSubjects").classList.add("hidden");
+  window.scrollTo(0,0);
+  startExam("cdpMostImportant1",paperLabelFromKey("cdpMostImportant1"));
+});
 </script>
 </body>
 </html>
